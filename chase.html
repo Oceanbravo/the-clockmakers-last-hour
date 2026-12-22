@@ -215,7 +215,7 @@ const $ = id => document.getElementById(id);
 const field = $("field"), dogWrap = $("dogWrap"), dog = $("dog"), dogFlip = $("dogFlip"),
       bubble = $("bubble"), ears = $("ears"), treatEl = $("treat");
 
-const TAUNTS = ["抓不到吧！","太慢啦 Kamen！","拖鞋是我的了！","嘿嘿，差一点！","就这？就这？",
+const TAUNTS = ["抓不到吧！","太慢啦 DIVE！","拖鞋是我的了！","嘿嘿，差一点！","就这？就这？",
                 "我可是大型犬！","风一样的大狗！","再来再来！","你的拖鞋真香！","略略略～"];
 const CAUGHT_LINES = ["哎呀被抓到了！","好啦好啦，这次算你厉害","呜…拖鞋还你就是了"];
 const STAGE_SPEED = [720, 960, 1280];       // px/s, stages 1..3
@@ -350,12 +350,12 @@ function endGame(won) {
   renderHud(); renderCooldowns();
 }
 function rating(won) {
-  if (won && misses <= 3 && elapsed <= 25) return "「Kamen 你是属猎豹的吧？！」——俞真服气了 🐶🏆";
+  if (won && misses <= 3 && elapsed <= 25) return "「DIVE 你是属猎豹的吧？！」——俞真服气了 🐶🏆";
   if (won && misses <= 9) return "「哼，这次让你抓到，下次没这么容易！」🐶";
   if (won) return "「你点空那么多次，我都看累了…但还是被你抓到了」🐶💦";
   if (catches === 2) return "「就差一次！拖鞋先借我穿穿～」🐶🩴";
   if (catches === 1) return "「抓到一次算你走运，拖鞋是我的！」🐶";
-  return "「一次都没抓到？Kamen 你要加油呀！」🐶✨";
+  return "「一次都没抓到？DIVE 你要加油呀！」🐶✨";
 }
 
 function doCatch() {
