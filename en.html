@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Clockmaker's Last Hour — an escape room</title>
+<style>
+  :root{
+    --ink:#f3e9d2; --ink-dim:#c9b995; --bg:#171310; --panel:#241c15; --panel2:#2e241a;
+    --brass:#c9a227; --brass-hi:#ecd27a; --red:#b5533c; --green:#7fae6e;
+    --line:#4a3a28; --focus:#ffd970;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:Georgia,'Times New Roman',serif;}
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+  /* ---------- layout ---------- */
+  #app{max-width:1180px;margin:0 auto;padding:14px 16px 22px}
+  header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:10px}
+  header h1{font-size:26px;margin:0;letter-spacing:.5px;color:var(--brass-hi);font-weight:normal}
+  header .sub{color:var(--ink-dim);font-style:italic;font-size:14px}
+  #stats{margin-left:auto;display:flex;gap:18px;font-size:15px;color:var(--ink-dim)}
+  #stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+  main{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-top:14px}
+  @media (max-width:860px){main{grid-template-columns:1fr}}
+
+  /* ---------- scene ---------- */
+  #sceneWrap{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+    background:#1d1712;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+  #scene{display:block;width:100%;height:auto}
+  #roomName{position:absolute;left:14px;top:12px;background:rgba(20,14,9,.78);
+    border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:17px;letter-spacing:1px}
+  .hotspot{position:absolute;background:transparent;border:0;padding:0;border-radius:8px}
+  .hotspot .dot{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;
+    border-radius:50%;border:2px solid rgba(236,210,122,.95);background:rgba(201,162,39,.28);
+    box-shadow:0 0 0 0 rgba(236,210,122,.55);animation:pulse 2.4s infinite}
+  .hotspot .tag{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);
+    white-space:nowrap;background:rgba(20,14,9,.92);border:1px solid var(--brass);color:var(--ink);
+    font-size:13px;padding:3px 9px;border-radius:5px;opacity:0;pointer-events:none;transition:opacity .15s}
+  .hotspot:hover .tag,.hotspot:focus-visible .tag{opacity:1}
+  .hotspot:hover{background:rgba(236,210,122,.10)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(236,210,122,.5)}70%{box-shadow:0 0 0 13px rgba(236,210,122,0)}100%{box-shadow:0 0 0 0 rgba(236,210,122,0)}}
+  #message{margin-top:12px;min-height:52px;background:var(--panel);border:1px solid var(--line);
+    border-left:4px solid var(--brass);border-radius:8px;padding:11px 14px;font-size:16.5px;line-height:1.45}
+  #message.bad{border-left-color:var(--red)}
+  #message.good{border-left-color:var(--green)}
+
+  /* ---------- sidebar ---------- */
+  aside{display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+  .card h2{margin:0 0 9px;font-size:14px;letter-spacing:2.5px;text-transform:uppercase;
+    color:var(--brass);font-weight:normal}
+  #objective{font-size:16px;line-height:1.45}
+  #rooms{display:flex;flex-direction:column;gap:8px}
+  .roomBtn{display:flex;justify-content:space-between;align-items:center;width:100%;
+    background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:7px;
+    padding:9px 12px;font-size:15.5px;text-align:left}
+  .roomBtn:hover{border-color:var(--brass)}
+  .roomBtn.here{border-color:var(--brass);background:#3a2c1b}
+  .roomBtn .lock{color:var(--ink-dim);font-size:13px}
+  #inventory{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .slot{min-height:74px;background:var(--panel2);border:1px dashed var(--line);border-radius:8px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:var(--ink);padding:6px 2px;font-size:12.5px;text-align:center}
+  .slot.filled{border-style:solid}
+  .slot.selected{border-color:var(--focus);background:#41321d;box-shadow:0 0 0 1px var(--focus)}
+  .slot .ico{font-size:27px;line-height:1}
+  .slot.empty{color:#6d5c44}
+  #itemDesc{font-size:14px;color:var(--ink-dim);min-height:20px;margin-top:9px;line-height:1.4}
+  .sideBtns{display:flex;gap:8px}
+  .sideBtns button{flex:1;background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:7px;padding:10px 6px;font-size:15px}
+  .sideBtns button:hover{border-color:var(--brass)}
+  #log{font-size:13.5px;color:var(--ink-dim);line-height:1.5;max-height:128px;overflow:auto}
+  #log div{padding:2px 0;border-bottom:1px dotted #3a2d1f}
+  #log div:last-child{border-bottom:0}
+
+  /* ---------- overlays / modals ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(10,7,4,.82);display:none;
+    align-items:center;justify-content:center;z-index:40;padding:18px}
+  .overlay.open{display:flex}
+  .sheet{background:linear-gradient(180deg,#2c2115,#211810);border:1px solid var(--brass);
+    border-radius:14px;max-width:620px;width:100%;padding:34px 38px;text-align:center;
+    box-shadow:0 24px 70px rgba(0,0,0,.7);max-height:92vh;overflow:auto}
+  .sheet h2{margin:0 0 6px;font-size:34px;font-weight:normal;color:var(--brass-hi);letter-spacing:1px}
+  .sheet .kicker{letter-spacing:4px;text-transform:uppercase;font-size:12px;color:var(--brass)}
+  .sheet p{font-size:16.5px;line-height:1.6;color:var(--ink)}
+  .sheet .dim{color:var(--ink-dim);font-size:14.5px}
+  .bigBtn{background:linear-gradient(180deg,#d9b23c,#a97f16);color:#241a05;border:0;border-radius:9px;
+    font-size:19px;padding:13px 38px;margin-top:14px;letter-spacing:.5px}
+  .bigBtn:hover{filter:brightness(1.1)}
+  .ghostBtn{background:transparent;color:var(--ink-dim);border:1px solid var(--line);
+    border-radius:8px;font-size:15px;padding:10px 22px;margin-top:12px}
+  .ghostBtn:hover{color:var(--ink);border-color:var(--brass)}
+  .rules{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 4px}
+  .rules span{border:1px solid var(--line);border-radius:20px;padding:5px 13px;font-size:13.5px;color:var(--ink-dim)}
+  #examBody{text-align:left;font-size:16.5px;line-height:1.65;white-space:pre-line}
+  .sheet.left{text-align:left}
+  .sheet.left h2{font-size:24px}
+
+  /* keypad */
+  #padDisplay{font-size:38px;letter-spacing:14px;background:#120d08;border:1px inset var(--line);
+    border-radius:8px;padding:10px 0 10px 14px;margin:16px auto;max-width:300px;
+    font-variant-numeric:tabular-nums;color:var(--brass-hi);min-height:68px}
+  #padDisplay.err{color:#e08a74}
+  .pad{display:grid;grid-template-columns:repeat(3,76px);gap:9px;justify-content:center}
+  .pad button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:9px;font-size:23px;padding:14px 0}
+  .pad button:hover{border-color:var(--brass)}
+  .pad button.act{font-size:15px;color:var(--brass-hi)}
+
+  /* symbol dials */
+  .dials{display:flex;gap:20px;justify-content:center;margin:20px 0 6px}
+  .dial{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .dial .face{width:96px;height:96px;border-radius:50%;border:3px solid var(--brass);
+    background:radial-gradient(circle at 35% 30%,#4a3820,#241a10 70%);color:var(--brass-hi);
+    font-size:44px;display:flex;align-items:center;justify-content:center}
+  .dial .face:hover{filter:brightness(1.18)}
+  .dial .nm{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim)}
+  .dial .arr{background:transparent;border:0;color:var(--brass);font-size:17px;padding:2px 10px}
+  .shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .winStats{display:flex;gap:26px;justify-content:center;margin:20px 0 4px;flex-wrap:wrap}
+  .winStats div{text-align:center}
+  .winStats .v{font-size:32px;color:var(--brass-hi)}
+  .winStats .k{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim)}
+  footer{margin-top:16px;color:#7d6a4e;font-size:13px;text-align:center}
+
+  .langSwitch{margin-left:6px;border:1px solid var(--brass);border-radius:20px;padding:5px 14px;
+    color:var(--brass-hi);text-decoration:none;font-size:15px;background:var(--panel2)}
+  .langSwitch:hover{background:#3a2c1b}
+  .langRow{display:flex;gap:10px;justify-content:center;margin:16px 0 2px}
+  .langRow a,.langRow span{border:1px solid var(--brass);border-radius:24px;padding:9px 26px;
+    font-size:17px;text-decoration:none;color:var(--ink)}
+  .langRow span{background:var(--brass);color:#241a05;font-weight:bold}
+  .langRow a:hover{background:#3a2c1b}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>The Clockmaker's Last Hour</h1>
+    <span class="sub">an escape room in three rooms</span>
+    <div id="stats" aria-label="Game statistics">
+      <span>Time <b id="statTime">00:00</b></span>
+      <span>Mistakes <b id="statMistakes">0</b></span>
+      <span>Hints <b id="statHints">0</b></span>
+    </div>
+      <a class="langSwitch" href="index.html">中文</a>
+  </header>
+
+  <main>
+    <section>
+      <div id="sceneWrap">
+        <div id="sceneHost"></div>
+        <div id="roomName">The Foyer</div>
+        <div id="hotspots"></div>
+      </div>
+      <div id="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>Objective</h2>
+        <div id="objective"></div>
+      </div>
+      <div class="card">
+        <h2>Rooms</h2>
+        <div id="rooms"></div>
+      </div>
+      <div class="card">
+        <h2>Inventory</h2>
+        <div id="inventory"></div>
+        <div id="itemDesc">Click an item to select it, then click where to use it.</div>
+      </div>
+      <div class="sideBtns">
+        <button id="hintBtn" type="button">💡 Hint</button>
+        <button id="restartBtn" type="button">↺ Restart</button>
+      </div>
+      <div class="card">
+        <h2>Notes</h2>
+        <div id="log"></div>
+      </div>
+    </aside>
+  </main>
+  <footer>Mouse or keyboard — Tab to move between glowing points, Enter to examine. Everything you need is inside the house.</footer>
+</div>
+
+<!-- start -->
+<div class="overlay open" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+  <div class="sheet">
+    <div class="kicker">Hart &amp; Daughter · Est. 1893</div>
+    <h2 id="startTitle">The Clockmaker's<br>Last Hour</h2>
+    <p>You wake on the foyer floor of old Elias Hart's house. Every clock has stopped
+       at five to midnight, the front door is sealed by his famous three-dial lock,
+       and a note in his hand reads:</p>
+    <p><em>“Whoever wakes in my house must leave by wit, not by force.
+       The house keeps its own keys. — E.H.”</em></p>
+    <div class="langRow" aria-label="Language / 语言"><span>English</span><a href="index.html">中文</a></div>
+    <div class="rules">
+      <span>🖱 Click glowing points to explore</span>
+      <span>🎒 Collect &amp; use items</span>
+      <span>⌨ Keyboard friendly</span>
+      <span>💡 Hints never spoil outright</span>
+    </div>
+    <button class="bigBtn" id="startBtn" type="button">Wake up &amp; begin</button>
+    <p class="dim">About 5–15 minutes. The timer starts when you do.</p>
+  </div>
+</div>
+
+<!-- examine -->
+<div class="overlay" id="examOverlay" role="dialog" aria-modal="true" aria-labelledby="examTitle">
+  <div class="sheet left">
+    <h2 id="examTitle"></h2>
+    <div id="examBody"></div>
+    <div style="text-align:center"><button class="ghostBtn" id="examClose" type="button">Step back</button></div>
+  </div>
+</div>
+
+<!-- safe keypad -->
+<div class="overlay" id="padOverlay" role="dialog" aria-modal="true" aria-labelledby="padTitle">
+  <div class="sheet">
+    <div class="kicker">Hart &amp; Daughter · Iron Safe</div>
+    <h2 id="padTitle" style="font-size:26px">Four digits</h2>
+    <p class="dim" id="padHint">A brass plate reads: “For Mabel, when she is grown.”</p>
+    <div id="padDisplay" aria-live="polite">····</div>
+    <div class="pad" id="padKeys"></div>
+    <button class="ghostBtn" id="padClose" type="button">Step back</button>
+  </div>
+</div>
+
+<!-- symbol lock -->
+<div class="overlay" id="dialOverlay" role="dialog" aria-modal="true" aria-labelledby="dialTitle">
+  <div class="sheet" id="dialSheet">
+    <div class="kicker">The Front Door</div>
+    <h2 id="dialTitle" style="font-size:26px">The three-dial lock</h2>
+    <p class="dim">Click a dial (or focus it and press Enter) to turn it.
+       The house has told you the order — somewhere in each room.</p>
+    <div class="dials" id="dials"></div>
+    <button class="bigBtn" id="dialTry" type="button">Turn the handle</button><br>
+    <button class="ghostBtn" id="dialClose" type="button">Step back</button>
+  </div>
+</div>
+
+<!-- victory -->
+<div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="sheet">
+    <div class="kicker">Five to midnight, no longer</div>
+    <h2 id="winTitle">You escaped. 🕛</h2>
+    <p>The dials settle — Moon, Gear, Bell — and somewhere deep in the house
+       every clock strikes twelve at once. The front door swings open onto
+       cold, clean night air.</p>
+    <div class="winStats">
+      <div><div class="v" id="winTime">00:00</div><div class="k">Time</div></div>
+      <div><div class="v" id="winMistakes">0</div><div class="k">Mistakes</div></div>
+      <div><div class="v" id="winHints">0</div><div class="k">Hints used</div></div>
+    </div>
+    <p id="winRank"></p>
+    <button class="bigBtn" id="againBtn" type="button">Play again</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================================================================
+   The Clockmaker's Last Hour — a self-contained escape room.
+   No network, no libraries, no external assets. Open index.html.
+   ================================================================ */
+const $ = id => document.getElementById(id);
+
+const ITEMS = {
+  brassKey:   {ico:"🗝️", name:"Brass Key",   desc:"A heavy brass key. A paper tag reads: “STUDY.”"},
+  oilCan:     {ico:"🛢️", name:"Oil Can",     desc:"A little brass oil can, still half full. For stubborn metal."},
+  screwdriver:{ico:"🪛", name:"Screwdriver", desc:"A flat-head screwdriver with a worn wooden handle."},
+  fuse:       {ico:"🔌", name:"Ceramic Fuse",desc:"A fat ceramic fuse, stamped “DOOR CIRCUIT — SPARE.”"},
+};
+const SYMBOLS = [
+  {id:"sun",  ico:"☀️", name:"Sun"},
+  {id:"moon", ico:"🌙", name:"Moon"},
+  {id:"gear", ico:"⚙️", name:"Gear"},
+  {id:"key",  ico:"🔑", name:"Key"},
+  {id:"bell", ico:"🔔", name:"Bell"},
+  {id:"star", ico:"⭐", name:"Star"},
+];
+const SAFE_CODE = "1911";                 // 1893 (house raised, Mabel born) + 18
+const DIAL_ANSWER = ["moon","gear","bell"];
+
+let S;
+function freshState(){
+  return {
+    started:false, escaped:false, room:"foyer",
+    inv:[], selected:null,
+    flags:{ rugMoved:false, coatSearched:false, studyOpen:false, drawerOpen:false,
+            safeOpen:false, latchOiled:false, panelOpen:false, fuseIn:false },
+    mistakes:0, hintsUsed:0, hintTier:{}, seconds:0, timer:null,
+    padEntry:"", dials:[0,0,0],
+  };
+}
+S = freshState();
+
+/* ---------------- objectives & hints ---------------- */
+function objectiveIndex(){
+  const f = S.flags;
+  if (S.escaped) return 6;
+  if (!f.studyOpen && !S.inv.includes("brassKey")) return 0;
+  if (!f.studyOpen) return 1;
+  if (!f.safeOpen) return 2;
+  if (!f.latchOiled) return 3;
+  if (!f.fuseIn) return 4;
+  return 5;
+}
+const OBJECTIVES = [
+  "The study door is locked. Find its key somewhere in the foyer.",
+  "You have the study key. Unlock the study door.",
+  "Open Elias's iron safe in the study.",
+  "Reach the conservatory — its glass door latch is rusted shut.",
+  "The front-door lock has no power. Restore it.",
+  "Set the three dials on the front door and escape.",
+  "Escaped.",
+];
+const HINTS = [
+  ["Elias left a note on the foyer table. Read it closely.",
+   "“Where guests wipe their feet” is not a metaphor. Look low.",
+   "Click the rug in the middle of the foyer and lift its corner."],
+  ["Select the Brass Key in your inventory, then click the study door.",
+   "The study door is the wooden door on the left of the foyer.",
+   "With the key selected, click the left-hand door. (Clicking it with the key in your bag also works.)"],
+  ["The safe plate says “For Mabel, when she is grown.” Elias's journal on the desk explains more.",
+   "Two facts combine: the year on the foyer plaque, and the age at which Mabel counts as “grown” in the journal.",
+   "The house was raised in 1893, the spring Mabel was born. She turned 18 in 1911. Try 1911."],
+  ["Rust yields to oil. Did you search the coat on the stand in the foyer?",
+   "Take the Oil Can from the coat pocket, select it, and use it on the conservatory latch.",
+   "In the study, click the glass conservatory door with the Oil Can selected."],
+  ["The safe held a spare fuse. The fuse box is in the conservatory — but its panel is screwed shut.",
+   "A screwdriver lives in the study desk drawer. Open the panel first, then fit the fuse.",
+   "Select the Screwdriver and click the fuse box; then select the Ceramic Fuse and click it again."],
+  ["Each room keeps one verse of the order. The foyer clock, the study portrait, the conservatory fountain.",
+   "Read all three inscriptions: they are numbered I, II and III.",
+   "I. The Moon keeps the first watch. II. The Gear turns second. III. The Bell tolls last. Set Moon – Gear – Bell."],
+  ["You're out. Play again and beat your time."],
+];
+
+/* ---------------- room artwork (inline SVG) ---------------- */
+function foyerSVG(){
+  const f=S.flags;
+  return `<svg id="scene" viewBox="0 0 800 500" role="img" aria-label="The foyer: a grandfather clock, a rug, a coat stand, the locked study door and the sealed front door.">
+  <defs>
+    <linearGradient id="wallF" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4b3826"/><stop offset="1" stop-color="#33251a"/></linearGradient>
+    <linearGradient id="floorF" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a4128"/><stop offset="1" stop-color="#3a2a18"/></linearGradient>
+    <radialGradient id="lampF" cx=".5" cy=".18" r=".75">
+      <stop offset="0" stop-color="#ffdf9e" stop-opacity=".34"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="372" fill="url(#wallF)"/>
+  <rect y="372" width="800" height="128" fill="url(#floorF)"/>
+  ${[0,1,2,3,4,5,6,7].map(i=>`<line x1="${i*114}" y1="372" x2="${i*114-46}" y2="500" stroke="#2c1f12" stroke-width="3"/>`).join("")}
+  <rect y="362" width="800" height="12" fill="#241810"/>
+  ${[70,300,530].map(x=>`<rect x="${x}" y="36" width="190" height="290" fill="none" stroke="#5d4630" stroke-width="3"/>`).join("")}
+  <rect width="800" height="500" fill="url(#lampF)"/>
+  <!-- study door (left) -->
+  <g>
+    <rect x="52" y="96" width="128" height="278" rx="4" fill="${f.studyOpen?"#171008":"#4a3018"}" stroke="#6d4c26" stroke-width="5"/>
+    ${f.studyOpen?`<rect x="66" y="112" width="100" height="262" fill="#0f0a05"/>
+      <polygon points="66,374 166,374 214,500 18,500" fill="#ffdf9e" opacity=".10"/>`
+    :`<rect x="72" y="120" width="88" height="104" fill="none" stroke="#6d4c26" stroke-width="4"/>
+      <rect x="72" y="244" width="88" height="104" fill="none" stroke="#6d4c26" stroke-width="4"/>
+      <circle cx="160" cy="238" r="8" fill="#c9a227"/>
+      <rect x="150" y="256" width="20" height="26" rx="4" fill="#8a6d1c"/>
+      <circle cx="160" cy="266" r="4" fill="#241a05"/>`}
+    <text x="116" y="86" text-anchor="middle" fill="#c9b995" font-size="15" letter-spacing="3">STUDY</text>
+  </g>
+  <!-- grandfather clock -->
+  <g>
+    <rect x="238" y="66" width="92" height="308" rx="8" fill="#3d2812" stroke="#6d4c26" stroke-width="4"/>
+    <circle cx="284" cy="128" r="38" fill="#e9dcbc" stroke="#c9a227" stroke-width="5"/>
+    ${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${284+30*Math.sin(a)}" y1="${128-30*Math.cos(a)}" x2="${284+35*Math.sin(a)}" y2="${128-35*Math.cos(a)}" stroke="#4a3018" stroke-width="3"/>`}).join("")}
+    <line x1="284" y1="128" x2="284" y2="102" stroke="#241a05" stroke-width="5" stroke-linecap="round"/>
+    <line x1="284" y1="128" x2="262" y2="114" stroke="#241a05" stroke-width="4" stroke-linecap="round"/>
+    <text x="284" y="112" text-anchor="middle" font-size="15">🌙</text>
+    <rect x="258" y="186" width="52" height="150" fill="#241708" stroke="#6d4c26" stroke-width="3"/>
+    <line x1="284" y1="196" x2="284" y2="300" stroke="#c9a227" stroke-width="4"/>
+    <circle cx="284" cy="312" r="17" fill="#c9a227"/>
+    <rect x="230" y="374" width="108" height="12" fill="#2c1c0c"/>
+  </g>
+  <!-- painting + plaque -->
+  <g>
+    <rect x="372" y="78" width="150" height="108" fill="#20242c" stroke="#c9a227" stroke-width="6"/>
+    <circle cx="478" cy="108" r="15" fill="#e9dcbc"/>
+    <polygon points="382,176 430,118 462,152 492,124 512,176" fill="#39424f"/>
+    <rect x="392" y="200" width="110" height="34" rx="3" fill="#8a6d1c" stroke="#c9a227" stroke-width="2"/>
+    <text x="447" y="215" text-anchor="middle" fill="#241a05" font-size="12.5" font-weight="bold">HART &amp; DAUGHTER</text>
+    <text x="447" y="229" text-anchor="middle" fill="#241a05" font-size="12">EST. 1893</text>
+  </g>
+  <!-- side table with note -->
+  <g>
+    <rect x="382" y="316" width="128" height="12" fill="#4a3018"/>
+    <rect x="392" y="328" width="10" height="48" fill="#3a2612"/><rect x="490" y="328" width="10" height="48" fill="#3a2612"/>
+    <rect x="416" y="298" width="58" height="20" fill="#e9dcbc" transform="rotate(-4 445 308)"/>
+    <line x1="424" y1="305" x2="466" y2="302" stroke="#8a7a5a" stroke-width="2"/>
+    <line x1="425" y1="311" x2="458" y2="308" stroke="#8a7a5a" stroke-width="2"/>
+  </g>
+  <!-- coat stand -->
+  <g>
+    <line x1="566" y1="150" x2="566" y2="378" stroke="#3a2612" stroke-width="9"/>
+    <path d="M566 160 q-34 -16 -40 8 M566 160 q34 -16 40 8" stroke="#3a2612" stroke-width="7" fill="none"/>
+    <path d="M540 168 q26 -14 52 0 l10 118 q-36 14 -72 0 z" fill="#31402e" stroke="#22301f" stroke-width="3"/>
+    <rect x="556" y="252" width="22" height="26" fill="#27351f"/>
+    <ellipse cx="566" cy="384" rx="34" ry="8" fill="#2c1c0c"/>
+  </g>
+  <!-- front door (right) -->
+  <g>
+    <rect x="646" y="74" width="128" height="300" rx="4" fill="#2e3a2c" stroke="#c9a227" stroke-width="5"/>
+    <rect x="664" y="94" width="92" height="86" fill="none" stroke="#46573f" stroke-width="4"/>
+    <rect x="664" y="196" width="92" height="150" fill="none" stroke="#46573f" stroke-width="4"/>
+    ${[688,710,732].map(cx=>`<circle cx="${cx}" cy="140" r="11" fill="#241a10" stroke="${f.fuseIn?"#ecd27a":"#6d5c44"}" stroke-width="3"/>`).join("")}
+    <circle cx="666" cy="252" r="9" fill="#c9a227"/>
+    <text x="710" y="64" text-anchor="middle" fill="#c9b995" font-size="14" letter-spacing="2">FRONT DOOR</text>
+    ${f.fuseIn?`<circle cx="710" cy="166" r="4" fill="#9fe08a"/>`:`<circle cx="710" cy="166" r="4" fill="#5a4a34"/>`}
+  </g>
+  <!-- rug -->
+  <g>
+    <polygon points="238,500 562,500 508,398 292,398" fill="#6e2f26"/>
+    <polygon points="272,486 528,486 486,410 314,410" fill="none" stroke="#c9a227" stroke-width="3"/>
+    <polygon points="400,428 448,452 400,476 352,452" fill="none" stroke="#e9dcbc" stroke-width="2.5"/>
+    ${f.rugMoved?`<polygon points="238,500 330,500 292,398 262,428" fill="#54231c"/>
+      <text x="296" y="466" font-size="21" transform="rotate(-14 296 466)">🗝️</text>`
+    :`<polygon points="238,500 292,398 314,410 272,486" fill="#5d2820" opacity=".65"/>`}
+  </g>
+  </svg>`;
+}
+
+function studySVG(){
+  const f=S.flags;
+  return `<svg id="scene" viewBox="0 0 800 500" role="img" aria-label="The study: bookshelves, a desk with a journal, an iron safe, a portrait, and the glass conservatory door.">
+  <defs>
+    <linearGradient id="wallS" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d3a2c"/><stop offset="1" stop-color="#2b281d"/></linearGradient>
+    <linearGradient id="floorS" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#54402a"/><stop offset="1" stop-color="#362716"/></linearGradient>
+    <radialGradient id="lampS" cx=".62" cy=".3" r=".7">
+      <stop offset="0" stop-color="#ffe6ae" stop-opacity=".32"/><stop offset="1" stop-color="#ffe6ae" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="372" fill="url(#wallS)"/>
+  <rect y="372" width="800" height="128" fill="url(#floorS)"/>
+  ${[0,1,2,3,4,5,6,7].map(i=>`<line x1="${i*114}" y1="372" x2="${i*114-46}" y2="500" stroke="#281c0e" stroke-width="3"/>`).join("")}
+  <rect y="362" width="800" height="12" fill="#1e1a12"/>
+  <rect width="800" height="500" fill="url(#lampS)"/>
+  <!-- bookshelf -->
+  <g>
+    <rect x="34" y="60" width="196" height="314" fill="#33220f" stroke="#5d4630" stroke-width="5"/>
+    ${[138,216,294].map(y=>`<rect x="42" y="${y}" width="180" height="9" fill="#4a3018"/>`).join("")}
+    ${(()=>{const cols=["#7a3b2e","#31506b","#4d6338","#8a6d1c","#5d3a5e","#2e5e57","#93502c"];
+      let out="";[70,148,226,304].forEach((y,r)=>{let x=50;
+        for(let i=0;i<9;i++){const w=13+((i*7+r*3)%8),h=52+((i*11+r*5)%14);
+          out+=`<rect x="${x}" y="${y+68-h}" width="${w}" height="${h}" fill="${cols[(i+r*2)%7]}"/>`;x+=w+3;}});
+      return out;})()}
+  </g>
+  <!-- portrait -->
+  <g>
+    <rect x="276" y="64" width="118" height="150" fill="#2c2c34" stroke="#c9a227" stroke-width="6"/>
+    <circle cx="335" cy="118" r="26" fill="#c9a58a"/>
+    <path d="M300 214 q6 -52 35 -52 q29 0 35 52 z" fill="#24303e"/>
+    <circle cx="335" cy="172" r="13" fill="none" stroke="#ecd27a" stroke-width="4"/>
+    ${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;
+      return `<line x1="${335+13*Math.cos(a)}" y1="${172+13*Math.sin(a)}" x2="${335+19*Math.cos(a)}" y2="${172+19*Math.sin(a)}" stroke="#ecd27a" stroke-width="4"/>`}).join("")}
+    <text x="335" y="234" text-anchor="middle" fill="#c9b995" font-size="13.5" font-style="italic">Elias Hart, 1911</text>
+  </g>
+  <!-- desk -->
+  <g>
+    <rect x="268" y="300" width="238" height="16" fill="#4a3018"/>
+    <rect x="282" y="316" width="66" height="58" fill="#3a2612"/>
+    <rect x="420" y="316" width="66" height="58" fill="#3a2612"/>
+    <rect x="290" y="326" width="50" height="18" fill="${f.drawerOpen?"#171008":"#2c1c0c"}" stroke="#6d4c26" stroke-width="2"/>
+    <circle cx="315" cy="335" r="4" fill="#c9a227"/>
+    ${f.drawerOpen&&!S.inv.includes("screwdriver")?`<text x="315" y="342" text-anchor="middle" font-size="17">🪛</text>`:""}
+    <!-- journal -->
+    <g transform="rotate(-3 380 292)">
+      <rect x="338" y="274" width="86" height="28" fill="#e9dcbc"/>
+      <line x1="381" y1="274" x2="381" y2="302" stroke="#b8a67e" stroke-width="3"/>
+      ${[282,289,296].map(y=>`<line x1="346" y1="${y}" x2="374" y2="${y}" stroke="#8a7a5a" stroke-width="2"/><line x1="389" y1="${y}" x2="416" y2="${y}" stroke="#8a7a5a" stroke-width="2"/>`).join("")}
+    </g>
+    <!-- lamp -->
+    <line x1="478" y1="300" x2="462" y2="252" stroke="#8a6d1c" stroke-width="6"/>
+    <polygon points="436,254 488,254 474,224 450,224" fill="#2e5e43"/>
+    <circle cx="462" cy="258" r="26" fill="#ffdf9e" opacity=".28"/>
+  </g>
+  <!-- safe -->
+  <g>
+    <rect x="540" y="252" width="118" height="122" rx="8" fill="#2b2f33" stroke="#565e63" stroke-width="5"/>
+    ${f.safeOpen?`<rect x="554" y="266" width="90" height="94" fill="#101214"/>
+      <rect x="554" y="266" width="26" height="94" fill="#3a4046" stroke="#565e63" stroke-width="3"/>
+      ${S.inv.includes("fuse")?"":`<text x="612" y="322" text-anchor="middle" font-size="30">🔌</text>`}`
+    :`<rect x="554" y="266" width="90" height="94" fill="none" stroke="#454c51" stroke-width="4"/>
+      <circle cx="599" cy="304" r="21" fill="#1d2023" stroke="#c9a227" stroke-width="4"/>
+      ${Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;
+        return `<line x1="${599+15*Math.cos(a)}" y1="${304+15*Math.sin(a)}" x2="${599+20*Math.cos(a)}" y2="${304+20*Math.sin(a)}" stroke="#ecd27a" stroke-width="2.5"/>`}).join("")}
+      <rect x="578" y="334" width="42" height="15" rx="3" fill="#8a6d1c"/>
+      <text x="599" y="345" text-anchor="middle" fill="#241a05" font-size="10.5" font-weight="bold">MABEL</text>`}
+  </g>
+  <!-- conservatory glass door -->
+  <g>
+    <rect x="688" y="84" width="92" height="290" fill="${f.latchOiled?"#16211a":"#1d2b20"}" stroke="#5d6b52" stroke-width="5"/>
+    ${[150,216,282].map(y=>`<line x1="688" y1="${y}" x2="780" y2="${y}" stroke="#5d6b52" stroke-width="4"/>`).join("")}
+    <line x1="734" y1="84" x2="734" y2="374" stroke="#5d6b52" stroke-width="4"/>
+    <circle cx="716" cy="118" r="13" fill="#e9dcbc" opacity=".8"/>
+    <path d="M700 374 q10 -70 34 -92 q22 26 30 92z" fill="#2e4a2c" opacity=".85"/>
+    <circle cx="700" cy="240" r="7" fill="${f.latchOiled?"#c9a227":"#7a4a30"}"/>
+    ${f.latchOiled?"":`<path d="M694 252 q6 14 12 0" stroke="#9a5a34" stroke-width="4" fill="none"/>`}
+    <text x="734" y="74" text-anchor="middle" fill="#aebfa4" font-size="13" letter-spacing="1.5">CONSERVATORY</text>
+  </g>
+  </svg>`;
+}
+
+function conservatorySVG(){
+  const f=S.flags;
+  return `<svg id="scene" viewBox="0 0 800 500" role="img" aria-label="The conservatory: glass panes, plants, a fountain, a telescope and a fuse box.">
+  <defs>
+    <linearGradient id="skyC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#131c2e"/><stop offset="1" stop-color="#243447"/></linearGradient>
+    <linearGradient id="floorC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c4438"/><stop offset="1" stop-color="#322c22"/></linearGradient>
+  </defs>
+  <rect width="800" height="372" fill="url(#skyC)"/>
+  ${[[90,60],[210,40],[330,84],[470,44],[610,72],[720,38],[150,130],[540,120],[680,150],[400,150]]
+    .map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4" fill="#e9dcbc"/>`).join("")}
+  <circle cx="676" cy="86" r="27" fill="#e9dcbc"/>
+  <circle cx="664" cy="78" r="24" fill="#1a2740"/>
+  ${[0,1,2,3,4,5].map(i=>`<line x1="${i*160}" y1="0" x2="${i*160}" y2="372" stroke="#3d4a3a" stroke-width="7"/>`).join("")}
+  ${[0,124,248,372].map(y=>`<line x1="0" y1="${y}" x2="800" y2="${y}" stroke="#3d4a3a" stroke-width="7"/>`).join("")}
+  <rect y="372" width="800" height="128" fill="url(#floorC)"/>
+  ${[0,1,2,3,4,5,6,7].map(i=>`<line x1="${i*114}" y1="372" x2="${i*114-46}" y2="500" stroke="#241f16" stroke-width="3"/>`).join("")}
+  <!-- plants left -->
+  <g>
+    <path d="M70 372 q-8 -110 34 -158 q16 74 6 158z" fill="#2e5230"/>
+    <path d="M128 372 q4 -92 48 -128 q6 70 -14 128z" fill="#38603a"/>
+    <path d="M40 372 q-20 -70 6 -116 q26 52 22 116z" fill="#274a2c"/>
+    <polygon points="52,372 168,372 152,428 68,428" fill="#7a4a30"/>
+    <circle cx="104" cy="252" r="9" fill="#c96a7a"/><circle cx="146" cy="292" r="8" fill="#e0a458"/>
+    <circle cx="66" cy="306" r="8" fill="#c96a7a"/>
+  </g>
+  <!-- fountain -->
+  <g>
+    <ellipse cx="330" cy="404" rx="118" ry="26" fill="#31424e"/>
+    <ellipse cx="330" cy="396" rx="118" ry="26" fill="#46606e"/>
+    <ellipse cx="330" cy="394" rx="96" ry="19" fill="#5d8296"/>
+    <rect x="318" y="300" width="24" height="92" fill="#5a5a52"/>
+    <ellipse cx="330" cy="300" rx="52" ry="13" fill="#6b6b60"/>
+    <path d="M330 300 q-40 26 -58 66 M330 300 q0 40 0 78 M330 300 q40 26 58 66"
+      stroke="#9fc4d4" stroke-width="4" fill="none" opacity=".8"/>
+    <text x="330" y="268" text-anchor="middle" font-size="34">🔔</text>
+    <rect x="272" y="428" width="116" height="26" rx="4" fill="#4a4a42"/>
+    <text x="330" y="445" text-anchor="middle" fill="#e9dcbc" font-size="12.5" letter-spacing="1">III · THE BELL</text>
+  </g>
+  <!-- telescope -->
+  <g>
+    <line x1="560" y1="330" x2="516" y2="428" stroke="#3a2c1c" stroke-width="8"/>
+    <line x1="560" y1="330" x2="604" y2="428" stroke="#3a2c1c" stroke-width="8"/>
+    <line x1="560" y1="330" x2="560" y2="428" stroke="#3a2c1c" stroke-width="8"/>
+    <g transform="rotate(-32 560 300)">
+      <rect x="492" y="284" width="150" height="32" rx="14" fill="#8a6d1c" stroke="#c9a227" stroke-width="4"/>
+      <rect x="628" y="290" width="26" height="20" fill="#5d4a14"/>
+    </g>
+  </g>
+  <!-- fuse box -->
+  <g>
+    <rect x="676" y="196" width="96" height="128" rx="7" fill="#33383c" stroke="#6b747a" stroke-width="5"/>
+    ${f.panelOpen?`<rect x="688" y="208" width="72" height="104" fill="#14171a"/>
+      ${f.fuseIn?`<rect x="706" y="240" width="36" height="20" rx="5" fill="#e9dcbc"/>
+        <circle cx="724" cy="290" r="6" fill="#9fe08a"/>
+        <text x="724" y="228" text-anchor="middle" fill="#9fe08a" font-size="12">POWER ON</text>`
+      :`<rect x="706" y="240" width="36" height="20" rx="5" fill="none" stroke="#8a6d1c" stroke-width="3" stroke-dasharray="5 4"/>
+        <text x="724" y="228" text-anchor="middle" fill="#c9b995" font-size="11.5">FUSE MISSING</text>`}`
+    :`<rect x="688" y="208" width="72" height="104" fill="none" stroke="#4c545a" stroke-width="4"/>
+      ${[[696,216],[752,216],[696,304],[752,304]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#9aa4ab"/><line x1="${x-4}" y1="${y}" x2="${x+4}" y2="${y}" stroke="#33383c" stroke-width="2.5"/>`).join("")}
+      <text x="724" y="252" text-anchor="middle" fill="#c9b995" font-size="12.5">⚡ DOOR</text>
+      <text x="724" y="270" text-anchor="middle" fill="#c9b995" font-size="12.5">CIRCUIT</text>`}
+  </g>
+  <!-- hanging plant right -->
+  <g>
+    <line x1="640" y1="0" x2="640" y2="70" stroke="#3d4a3a" stroke-width="4"/>
+    <path d="M606 70 h68 l-12 40 h-44z" fill="#7a4a30"/>
+    <path d="M612 74 q-16 44 -4 82 M640 78 q0 52 10 84 M668 74 q16 40 6 76"
+      stroke="#38603a" stroke-width="7" fill="none"/>
+  </g>
+  </svg>`;
+}
+
+/* ---------------- hotspots ---------------- */
+const ROOMS = {
+  foyer:{ name:"The Foyer", svg:foyerSVG, spots:[
+    {id:"studyDoor", label:"Study door", x:5,   y:17, w:17, h:57},
+    {id:"clock",     label:"Grandfather clock", x:29, y:12, w:13, h:66},
+    {id:"painting",  label:"Painting & plaque", x:45, y:14, w:20, h:34},
+    {id:"table",     label:"Side table & note", x:46, y:56, w:18, h:24},
+    {id:"coat",      label:"Coat stand", x:66, y:28, w:11, h:50},
+    {id:"frontDoor", label:"Front door — three-dial lock", x:79, y:13, w:18, h:62},
+    {id:"rug",       label:"Rug", x:34, y:78, w:32, h:20},
+  ]},
+  study:{ name:"The Study", svg:studySVG, spots:[
+    {id:"books",     label:"Bookshelves", x:3,  y:11, w:26, h:65},
+    {id:"portrait",  label:"Portrait of Elias", x:33, y:11, w:17, h:38},
+    {id:"journal",   label:"Journal on the desk", x:41, y:52, w:13, h:12},
+    {id:"drawer",    label:"Desk drawer", x:35, y:63, w:10, h:14},
+    {id:"safe",      label:"Iron safe", x:66, y:49, w:16, h:27},
+    {id:"glassDoor", label:"Conservatory door", x:85, y:15, w:13, h:60},
+  ]},
+  conservatory:{ name:"The Conservatory", svg:conservatorySVG, spots:[
+    {id:"plants",    label:"Potted plants", x:3,  y:44, w:20, h:42},
+    {id:"fountain",  label:"Fountain", x:26, y:50, w:26, h:42},
+    {id:"telescope", label:"Telescope", x:60, y:50, w:18, h:38},
+    {id:"fusebox",   label:"Fuse box — door circuit", x:83, y:38, w:14, h:28},
+  ]},
+};
+const ROOM_ORDER = ["foyer","study","conservatory"];
+function roomLocked(room){
+  if (room==="study") return !S.flags.studyOpen;
+  if (room==="conservatory") return !S.flags.latchOiled;
+  return false;
+}
+
+/* ---------------- messaging ---------------- */
+function say(text, kind){
+  const m=$("message"); m.textContent=text;
+  m.className = kind||""; m.id="message";
+}
+function note(text){
+  const log=$("log"), d=document.createElement("div");
+  d.textContent="• "+text; log.prepend(d);
+  while (log.children.length>14) log.lastChild.remove();
+}
+function mistake(text){
+  S.mistakes++; updateStats(); say(text,"bad");
+}
+function examine(title, body){
+  $("examTitle").textContent=title;
+  $("examBody").textContent=body;
+  openOverlay("examOverlay"); $("examClose").focus();
+}
+function give(item, text){
+  if (!S.inv.includes(item)) S.inv.push(item);
+  say(text,"good"); note("Picked up: "+ITEMS[item].name); renderInventory();
+}
+function consume(item){
+  S.inv=S.inv.filter(i=>i!==item);
+  if (S.selected===item) S.selected=null;
+  renderInventory();
+}
+
+/* ---------------- interactions ---------------- */
+function wrongItem(verb){
+  mistake("That doesn't work here. The "+ITEMS[S.selected].name+" is not what this needs.");
+}
+function useSelectedOn(target){
+  /* returns true if the selected item was the right tool for target */
+  const need={studyDoor:"brassKey", glassDoor:"oilCan", fuseboxPanel:"screwdriver", fuseboxFuse:"fuse"};
+  return S.selected && need[target]===S.selected;
+}
+
+function interact(id){
+  const f=S.flags;
+  switch(id){
+    /* ----- foyer ----- */
+    case "rug":
+      if (!f.rugMoved){
+        f.rugMoved=true; renderScene();
+        give("brassKey","You lift the rug's corner. Underneath, exactly where a guest's feet would wipe: a heavy brass key, tagged “STUDY.”");
+      } else say("The rug is already turned back. Dust, floorboards, nothing else.");
+      break;
+    case "table":
+      examine("The note on the side table",
+        "In a careful, old-fashioned hand:\n\n“Whoever wakes in my house must leave by wit, not by force.\n"+
+        "The study key is where guests wipe their feet.\n"+
+        "Mind the clocks. They are all telling the truth, in their way. — E.H.”");
+      note("Note: study key is “where guests wipe their feet.”");
+      break;
+    case "painting":
+      examine("Painting & brass plaque",
+        "A moonlit ridge, competently painted and signed “M. Hart.”\n\n"+
+        "Beneath it, a polished brass plaque:\n\nHART & DAUGHTER — CLOCKMAKERS\nEST. 1893\n\n"+
+        "Someone has kept the brass bright for a very long time.");
+      note("Plaque: Hart & Daughter, Est. 1893.");
+      break;
+    case "clock":
+      examine("The grandfather clock",
+        "Stopped at five to midnight, like every clock in the house. A moon is painted "+
+        "above the XII, and carved into the case beneath the dial:\n\n"+
+        "“I. The Moon keeps the first watch.”");
+      note("Clock carving: “I. The Moon keeps the first watch.”");
+      break;
+    case "coat":
+      if (!f.coatSearched){
+        f.coatSearched=true;
+        give("oilCan","You search the heavy green coat. In the inside pocket: a little brass oil can, still half full.");
+      } else say("The coat pockets hold lint, a button, and nothing else of use.");
+      break;
+    case "studyDoor":
+      if (f.studyOpen){ goRoom("study"); break; }
+      if (useSelectedOn("studyDoor") || (!S.selected && S.inv.includes("brassKey"))){
+        f.studyOpen=true; consume("brassKey"); renderScene(); renderRooms(); updateObjective();
+        say("The brass key turns with a deep, satisfying clunk. The study door swings open.","good");
+        note("Study unlocked.");
+      } else if (S.selected) wrongItem();
+      else say("Locked. The keyhole is large, old, and brass-rimmed. This door wants its key.","bad");
+      break;
+    case "frontDoor":
+      if (!f.fuseIn){
+        say("Three brass dials — Sun, Moon, Gear, Key, Bell, Star — but they turn stiffly and the handle won't budge. "+
+            "A tiny lamp above the dials is dark: the lock has no power.","bad");
+        note("Front-door lock: three dials, no power.");
+      } else { openDials(); }
+      break;
+
+    /* ----- study ----- */
+    case "books":
+      examine("The bookshelves",
+        "Horology, astronomy, and one shelf of novels with cracked spines. "+
+        "A whole row is devoted to a single subject: locks that open for the patient.");
+      break;
+    case "portrait":
+      examine("Portrait of Elias Hart",
+        "Elias in middle age, holding a brass gear the way other men hold a pocket watch. "+
+        "Engraved on the frame:\n\n“II. The Gear turns second.”\n\nThe small plate dates the portrait: 1911.");
+      note("Portrait frame: “II. The Gear turns second.”");
+      break;
+    case "journal":
+      examine("Elias's journal",
+        "The last entries are in a shaky hand:\n\n"+
+        "“Mabel was born the spring we raised this house and hung the plaque — "+
+        "the firm and the girl share a birthday, near enough.\n\n"+
+        "The safe is hers when she is grown. Eighteen years I waited to give her "+
+        "what's inside; the combination is simply the year that waiting ended.\n\n"+
+        "If the door circuit dies again, the spare fuse is in the safe. "+
+        "And oil that conservatory latch, someone. It sticks every winter.”");
+      note("Journal: Mabel born the year on the plaque; safe = year she turned 18.");
+      break;
+    case "drawer":
+      if (!f.drawerOpen){
+        f.drawerOpen=true; renderScene();
+        give("screwdriver","The desk drawer slides open. Inside, among string and pencil stubs: a flat-head screwdriver.");
+      } else say("The drawer holds string, pencil stubs, and a dried-out ink bottle.");
+      break;
+    case "safe":
+      if (f.safeOpen){
+        if (!S.inv.includes("fuse") && !f.fuseIn)
+          give("fuse","Inside the safe, on a folded cloth: a fat ceramic fuse stamped “DOOR CIRCUIT — SPARE.”");
+        else say("The safe is empty now, except for the folded cloth.");
+        renderScene();
+      } else openPad();
+      break;
+    case "glassDoor":
+      if (f.latchOiled){ goRoom("conservatory"); break; }
+      if (useSelectedOn("glassDoor") || (!S.selected && S.inv.includes("oilCan"))){
+        f.latchOiled=true; consume("oilCan"); renderScene(); renderRooms(); updateObjective();
+        say("You work oil into the rusted latch. It sighs, gives, and the glass door opens onto green, moonlit air.","good");
+        note("Conservatory latch oiled and opened.");
+      } else if (S.selected) wrongItem();
+      else say("The conservatory door's latch is rusted solid. Forcing it would shatter the glass. It needs oil, not muscle.","bad");
+      break;
+
+    /* ----- conservatory ----- */
+    case "plants":
+      examine("The potted plants",
+        "Ferns, a lemon tree, and something with improbable pink flowers. "+
+        "The soil is damp — someone watered these recently, or the house looks after itself.");
+      break;
+    case "fountain":
+      examine("The fountain",
+        "A small stone fountain, still running. A brass bell hangs above the upper basin, "+
+        "and the plinth is carved:\n\n“III. The Bell tolls last.”");
+      note("Fountain plinth: “III. The Bell tolls last.”");
+      break;
+    case "telescope":
+      examine("The telescope",
+        "Pointed through the glass at the moon. A star chart is pinned beside it, "+
+        "three constellations circled in pencil — a crescent, a wheel, and a bell-shape. "+
+        "In the margin: “the door remembers the sky.”");
+      note("Star chart: crescent, wheel, bell — “the door remembers the sky.”");
+      break;
+    case "fusebox":
+      if (f.fuseIn){ say("The fuse sits snug and the little lamp glows green. The front-door lock has power."); break; }
+      if (!f.panelOpen){
+        if (useSelectedOn("fuseboxPanel") || (!S.selected && S.inv.includes("screwdriver"))){
+          f.panelOpen=true; renderScene(); updateObjective();
+          say("Four screws, a bit of patience, and the fuse-box panel comes away. Inside: an empty fuse socket, waiting.","good");
+          note("Fuse box opened. Socket is empty.");
+        } else if (S.selected) wrongItem();
+        else say("The fuse box is screwed shut — four flat-head screws. You need a screwdriver.","bad");
+      } else {
+        if (useSelectedOn("fuseboxFuse") || (!S.selected && S.inv.includes("fuse"))){
+          f.fuseIn=true; consume("fuse"); renderScene(); updateObjective();
+          say("The spare fuse clicks home. Somewhere in the foyer, a small lamp wakes above three brass dials. "+
+              "The front door is listening now.","good");
+          note("Fuse fitted. Front-door lock has power.");
+        } else if (S.selected) wrongItem();
+        else say("An empty fuse socket. It wants the spare fuse — Elias said he kept one in the safe.","bad");
+      }
+      break;
+  }
+  updateObjective();
+}
+
+/* ---------------- rendering ---------------- */
+function renderScene(){
+  const room=ROOMS[S.room];
+  $("sceneHost").innerHTML=room.svg();
+  $("roomName").textContent=room.name;
+  const host=$("hotspots"); host.innerHTML="";
+  room.spots.forEach(sp=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className="hotspot";
+    b.style.left=sp.x+"%"; b.style.top=sp.y+"%";
+    b.style.width=sp.w+"%"; b.style.height=sp.h+"%";
+    b.setAttribute("aria-label",sp.label);
+    b.innerHTML=`<span class="dot"></span><span class="tag">${sp.label}</span>`;
+    b.addEventListener("click",()=>interact(sp.id));
+    host.appendChild(b);
+  });
+}
+function renderRooms(){
+  const host=$("rooms"); host.innerHTML="";
+  ROOM_ORDER.forEach(r=>{
+    const b=document.createElement("button");
+    b.type="button"; b.className="roomBtn"+(r===S.room?" here":"");
+    const locked=roomLocked(r);
+    b.innerHTML=`<span>${ROOMS[r].name.replace("The ","")}</span>`+
+      `<span class="lock">${r===S.room?"you are here":locked?"🔒 locked":"→ go"}</span>`;
+    b.addEventListener("click",()=>{
+      if (r===S.room) return;
+      if (locked){
+        say(r==="study" ? "The study door is locked. Find its key first."
+                        : "The conservatory latch is rusted shut. It needs oil.","bad");
+        return;
+      }
+      goRoom(r);
+    });
+    host.appendChild(b);
+  });
+}
+function goRoom(r){
+  S.room=r; renderScene(); renderRooms();
+  const greet={foyer:"Back in the foyer. The front door waits, dials and all.",
+               study:"The study smells of paper, machine oil and lamp smoke.",
+               conservatory:"The conservatory: glass, green leaves, and moonlight."};
+  say(greet[r]);
+}
+function renderInventory(){
+  const host=$("inventory"); host.innerHTML="";
+  for (let i=0;i<6;i++){
+    const item=S.inv[i];
+    const d=document.createElement("button");
+    d.type="button";
+    if (item){
+      d.className="slot filled"+(S.selected===item?" selected":"");
+      d.innerHTML=`<span class="ico">${ITEMS[item].ico}</span><span>${ITEMS[item].name}</span>`;
+      d.setAttribute("aria-label",ITEMS[item].name+(S.selected===item?", selected":""));
+      d.addEventListener("click",()=>{
+        S.selected = S.selected===item ? null : item;
+        $("itemDesc").textContent = S.selected
+          ? ITEMS[item].desc+" Now click where to use it."
+          : "Click an item to select it, then click where to use it.";
+        renderInventory();
+      });
+    } else {
+      d.className="slot empty"; d.innerHTML=`<span class="ico">·</span><span>empty</span>`;
+      d.disabled=true;
+    }
+    host.appendChild(d);
+  }
+  if (!S.selected)
+    $("itemDesc").textContent="Click an item to select it, then click where to use it.";
+}
+function updateObjective(){ $("objective").textContent=OBJECTIVES[objectiveIndex()]; }
+function fmt(sec){ return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
+function updateStats(){
+  $("statTime").textContent=fmt(S.seconds);
+  $("statMistakes").textContent=S.mistakes;
+  $("statHints").textContent=S.hintsUsed;
+}
+
+/* ---------------- overlays ---------------- */
+function openOverlay(id){ $(id).classList.add("open"); }
+function closeOverlay(id){ $(id).classList.remove("open"); }
+document.addEventListener("keydown",e=>{
+  if (e.key==="Escape")
+    ["examOverlay","padOverlay","dialOverlay"].forEach(closeOverlay);
+  if ($("padOverlay").classList.contains("open")){
+    if (/^[0-9]$/.test(e.key)) padPress(e.key);
+    if (e.key==="Backspace") padPress("back");
+    if (e.key==="Enter") padPress("enter");
+  }
+});
+$("examClose").addEventListener("click",()=>closeOverlay("examOverlay"));
+$("padClose").addEventListener("click",()=>closeOverlay("padOverlay"));
+$("dialClose").addEventListener("click",()=>closeOverlay("dialOverlay"));
+
+/* ---------------- safe keypad ---------------- */
+function openPad(){ S.padEntry=""; drawPad(); openOverlay("padOverlay"); }
+function drawPad(err){
+  const d=$("padDisplay");
+  d.textContent=(S.padEntry+"····").slice(0,4).split("").join(" ");
+  d.classList.toggle("err",!!err);
+}
+function padPress(k){
+  if (k==="back"){ S.padEntry=S.padEntry.slice(0,-1); drawPad(); return; }
+  if (k==="clear"){ S.padEntry=""; drawPad(); return; }
+  if (k==="enter"){
+    if (S.padEntry===SAFE_CODE){
+      S.flags.safeOpen=true; closeOverlay("padOverlay"); renderScene(); updateObjective();
+      give("fuse","1911. The safe door swings open on silent hinges. Inside, on a folded cloth: "+
+                  "a fat ceramic fuse stamped “DOOR CIRCUIT — SPARE.”");
+      note("Safe opened with 1911. Spare fuse inside.");
+    } else {
+      drawPad(true);
+      mistake("A dull clunk. "+(S.padEntry.length<4
+        ? "The safe wants four digits."
+        : "“"+S.padEntry+"” is not the year Elias meant."));
+      S.padEntry=""; setTimeout(()=>drawPad(),650);
+    }
+    return;
+  }
+  if (S.padEntry.length<4){ S.padEntry+=k; drawPad(); }
+}
+(function buildPad(){
+  const host=$("padKeys");
+  ["1","2","3","4","5","6","7","8","9","clear","0","back","enter"].forEach(k=>{
+    const b=document.createElement("button"); b.type="button";
+    if (k==="clear"){ b.textContent="Clear"; b.className="act"; }
+    else if (k==="back"){ b.textContent="⌫"; b.className="act"; b.setAttribute("aria-label","Delete digit"); }
+    else if (k==="enter"){ b.textContent="Open"; b.className="act"; b.style.gridColumn="span 3"; }
+    else b.textContent=k;
+    b.addEventListener("click",()=>padPress(k));
+    host.appendChild(b);
+  });
+})();
+
+/* ---------------- symbol dials ---------------- */
+function openDials(){ drawDials(); openOverlay("dialOverlay"); }
+function drawDials(){
+  const host=$("dials"); host.innerHTML="";
+  S.dials.forEach((v,i)=>{
+    const sym=SYMBOLS[v];
+    const wrap=document.createElement("div"); wrap.className="dial";
+    wrap.innerHTML=`
+      <button type="button" class="arr" aria-label="Turn dial ${i+1} back">▲</button>
+      <button type="button" class="face" aria-label="Dial ${i+1}: ${sym.name}. Activate to turn.">${sym.ico}</button>
+      <div class="nm">${sym.name}</div>
+      <button type="button" class="arr" aria-label="Turn dial ${i+1} forward">▼</button>`;
+    const [up,face,down]=wrap.querySelectorAll("button");
+    const turn=d=>{ S.dials[i]=(S.dials[i]+d+SYMBOLS.length)%SYMBOLS.length; drawDials();
+      const faces=$("dials").querySelectorAll(".face"); if(faces[i]) faces[i].focus(); };
+    up.addEventListener("click",()=>turn(-1));
+    down.addEventListener("click",()=>turn(1));
+    face.addEventListener("click",()=>turn(1));
+    host.appendChild(wrap);
+  });
+}
+$("dialTry").addEventListener("click",()=>{
+  const got=S.dials.map(v=>SYMBOLS[v].id);
+  if (got.join()===DIAL_ANSWER.join()){
+    S.escaped=true; clearInterval(S.timer);
+    closeOverlay("dialOverlay"); updateObjective();
+    $("winTime").textContent=fmt(S.seconds);
+    $("winMistakes").textContent=S.mistakes;
+    $("winHints").textContent=S.hintsUsed;
+    $("winRank").textContent =
+      S.hintsUsed===0 && S.mistakes<=2 ? "🏆 Flawless. Elias himself could not have done better." :
+      S.seconds<=360 ? "⭐ Swift work — the house barely had time to notice you." :
+      S.hintsUsed<=3 ? "🌙 A clean escape. The clocks approve." :
+                       "🕯️ Out is out. The house keeps its secrets a little longer.";
+    openOverlay("winOverlay"); $("againBtn").focus();
+  } else {
+    const sheet=$("dialSheet");
+    sheet.classList.remove("shake"); void sheet.offsetWidth; sheet.classList.add("shake");
+    mistake("The handle refuses. "+got.map(id=>SYMBOLS.find(s=>s.id===id).name).join(" – ")+
+            " is not the order the house taught you.");
+  }
+});
+
+/* ---------------- hints / restart / start ---------------- */
+$("hintBtn").addEventListener("click",()=>{
+  if (!S.started || S.escaped) return;
+  const idx=objectiveIndex();
+  const tier=Math.min(S.hintTier[idx]||0, HINTS[idx].length-1);
+  S.hintTier[idx]=tier+1; S.hintsUsed++; updateStats();
+  say("💡 "+HINTS[idx][tier]);
+});
+function resetGame(){
+  clearInterval(S.timer); S=freshState();
+  $("log").innerHTML="";
+  renderScene(); renderRooms(); renderInventory(); updateObjective(); updateStats();
+  say("You wake on the foyer floor. Every clock reads five to midnight. The front door is sealed — find another way to open it.");
+}
+$("restartBtn").addEventListener("click",()=>{
+  if (!S.started) return;
+  resetGame(); startTimer();
+  note("Restarted. The house resets its clocks.");
+});
+function startTimer(){
+  S.started=true;
+  S.timer=setInterval(()=>{ S.seconds++; $("statTime").textContent=fmt(S.seconds); },1000);
+}
+$("startBtn").addEventListener("click",()=>{
+  closeOverlay("startOverlay"); startTimer();
+  say("You wake on the foyer floor. Every clock reads five to midnight. A note waits on the side table — start there, or explore.");
+});
+$("againBtn").addEventListener("click",()=>{
+  closeOverlay("winOverlay"); resetGame(); startTimer();
+});
+
+/* ---------------- boot ---------------- */
+renderScene(); renderRooms(); renderInventory(); updateObjective(); updateStats();
+say("You wake on the foyer floor of Elias Hart's house…");
+</script>
+</body>
+</html>

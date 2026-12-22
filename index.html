@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Clockmaker's Last Hour — an escape room</title>
+<title>钟表匠的最后一小时 — 密室逃脱</title>
 <style>
   :root{
     --ink:#f3e9d2; --ink-dim:#c9b995; --bg:#171310; --panel:#241c15; --panel2:#2e241a;
@@ -12,7 +12,7 @@
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
-    font-family:Georgia,'Times New Roman',serif;}
+    font-family:Georgia,'Songti SC','STSong','Noto Serif CJK SC','SimSun',serif;}
   button{font-family:inherit;cursor:pointer}
   button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
@@ -128,25 +128,35 @@
   .winStats .v{font-size:32px;color:var(--brass-hi)}
   .winStats .k{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim)}
   footer{margin-top:16px;color:#7d6a4e;font-size:13px;text-align:center}
+
+  .langSwitch{margin-left:6px;border:1px solid var(--brass);border-radius:20px;padding:5px 14px;
+    color:var(--brass-hi);text-decoration:none;font-size:15px;background:var(--panel2)}
+  .langSwitch:hover{background:#3a2c1b}
+  .langRow{display:flex;gap:10px;justify-content:center;margin:16px 0 2px}
+  .langRow a,.langRow span{border:1px solid var(--brass);border-radius:24px;padding:9px 26px;
+    font-size:17px;text-decoration:none;color:var(--ink)}
+  .langRow span{background:var(--brass);color:#241a05;font-weight:bold}
+  .langRow a:hover{background:#3a2c1b}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <h1>The Clockmaker's Last Hour</h1>
-    <span class="sub">an escape room in three rooms</span>
-    <div id="stats" aria-label="Game statistics">
-      <span>Time <b id="statTime">00:00</b></span>
-      <span>Mistakes <b id="statMistakes">0</b></span>
-      <span>Hints <b id="statHints">0</b></span>
+    <h1>钟表匠的最后一小时</h1>
+    <span class="sub">三个房间的密室逃脱</span>
+    <div id="stats" aria-label="游戏统计">
+      <span>用时 <b id="statTime">00:00</b></span>
+      <span>错误 <b id="statMistakes">0</b></span>
+      <span>提示 <b id="statHints">0</b></span>
     </div>
+      <a class="langSwitch" href="en.html">EN</a>
   </header>
 
   <main>
     <section>
       <div id="sceneWrap">
         <div id="sceneHost"></div>
-        <div id="roomName">The Foyer</div>
+        <div id="roomName">门厅</div>
         <div id="hotspots"></div>
       </div>
       <div id="message" role="status" aria-live="polite"></div>
@@ -154,49 +164,49 @@
 
     <aside>
       <div class="card">
-        <h2>Objective</h2>
+        <h2>目标</h2>
         <div id="objective"></div>
       </div>
       <div class="card">
-        <h2>Rooms</h2>
+        <h2>房间</h2>
         <div id="rooms"></div>
       </div>
       <div class="card">
-        <h2>Inventory</h2>
+        <h2>物品栏</h2>
         <div id="inventory"></div>
-        <div id="itemDesc">Click an item to select it, then click where to use it.</div>
+        <div id="itemDesc">点物品选中它，再点要用的地方。</div>
       </div>
       <div class="sideBtns">
-        <button id="hintBtn" type="button">💡 Hint</button>
-        <button id="restartBtn" type="button">↺ Restart</button>
+        <button id="hintBtn" type="button">💡 提示</button>
+        <button id="restartBtn" type="button">↺ 重开</button>
       </div>
       <div class="card">
-        <h2>Notes</h2>
+        <h2>笔记</h2>
         <div id="log"></div>
       </div>
     </aside>
   </main>
-  <footer>Mouse or keyboard — Tab to move between glowing points, Enter to examine. Everything you need is inside the house.</footer>
+  <footer>鼠标或键盘都能玩——Tab 在发光点之间移动，Enter 查看。你需要的一切都在这栋房子里。</footer>
 </div>
 
 <!-- start -->
 <div class="overlay open" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
   <div class="sheet">
-    <div class="kicker">Hart &amp; Daughter · Est. 1893</div>
-    <h2 id="startTitle">The Clockmaker's<br>Last Hour</h2>
-    <p>You wake on the foyer floor of old Elias Hart's house. Every clock has stopped
-       at five to midnight, the front door is sealed by his famous three-dial lock,
-       and a note in his hand reads:</p>
-    <p><em>“Whoever wakes in my house must leave by wit, not by force.
-       The house keeps its own keys. — E.H.”</em></p>
+    <div class="kicker">哈特父女钟表行 · 创立于 1893 年</div>
+    <h2 id="startTitle">钟表匠的<br>最后一小时</h2>
+    <p>你在老钟表匠埃利亚斯·哈特家的门厅地板上醒来。所有钟都停在差五分午夜，
+       大门被他著名的三拨盘锁封死，桌上留着他亲手写的纸条：</p>
+    <p><em>「谁在我家醒来，就得靠脑子出去，不许用蛮力。
+       这栋房子自己保管着钥匙。—— 哈特」</em></p>
+    <div class="langRow" aria-label="Language / 语言"><span>中文</span><a href="en.html">English</a></div>
     <div class="rules">
-      <span>🖱 Click glowing points to explore</span>
-      <span>🎒 Collect &amp; use items</span>
-      <span>⌨ Keyboard friendly</span>
-      <span>💡 Hints never spoil outright</span>
+      <span>🖱 点发光点探索</span>
+      <span>🎒 收集和使用物品</span>
+      <span>⌨ 支持键盘</span>
+      <span>💡 提示不会直接剧透</span>
     </div>
-    <button class="bigBtn" id="startBtn" type="button">Wake up &amp; begin</button>
-    <p class="dim">About 5–15 minutes. The timer starts when you do.</p>
+    <button class="bigBtn" id="startBtn" type="button">醒来，开始</button>
+    <p class="dim">大约 5–15 分钟。你点开始，计时才开始。</p>
   </div>
 </div>
 
@@ -205,50 +215,49 @@
   <div class="sheet left">
     <h2 id="examTitle"></h2>
     <div id="examBody"></div>
-    <div style="text-align:center"><button class="ghostBtn" id="examClose" type="button">Step back</button></div>
+    <div style="text-align:center"><button class="ghostBtn" id="examClose" type="button">退后</button></div>
   </div>
 </div>
 
 <!-- safe keypad -->
 <div class="overlay" id="padOverlay" role="dialog" aria-modal="true" aria-labelledby="padTitle">
   <div class="sheet">
-    <div class="kicker">Hart &amp; Daughter · Iron Safe</div>
-    <h2 id="padTitle" style="font-size:26px">Four digits</h2>
-    <p class="dim" id="padHint">A brass plate reads: “For Mabel, when she is grown.”</p>
+    <div class="kicker">哈特父女钟表行 · 铁保险箱</div>
+    <h2 id="padTitle" style="font-size:26px">四位数字</h2>
+    <p class="dim" id="padHint">黄铜牌上写着：「给梅贝尔，等她长大。」</p>
     <div id="padDisplay" aria-live="polite">····</div>
     <div class="pad" id="padKeys"></div>
-    <button class="ghostBtn" id="padClose" type="button">Step back</button>
+    <button class="ghostBtn" id="padClose" type="button">退后</button>
   </div>
 </div>
 
 <!-- symbol lock -->
 <div class="overlay" id="dialOverlay" role="dialog" aria-modal="true" aria-labelledby="dialTitle">
   <div class="sheet" id="dialSheet">
-    <div class="kicker">The Front Door</div>
-    <h2 id="dialTitle" style="font-size:26px">The three-dial lock</h2>
-    <p class="dim">Click a dial (or focus it and press Enter) to turn it.
-       The house has told you the order — somewhere in each room.</p>
+    <div class="kicker">大门</div>
+    <h2 id="dialTitle" style="font-size:26px">三拨盘锁</h2>
+    <p class="dim">点拨盘转动它（或选中后按 Enter）。
+       顺序这栋房子已经告诉你了——就藏在每个房间里。</p>
     <div class="dials" id="dials"></div>
-    <button class="bigBtn" id="dialTry" type="button">Turn the handle</button><br>
-    <button class="ghostBtn" id="dialClose" type="button">Step back</button>
+    <button class="bigBtn" id="dialTry" type="button">转动把手</button><br>
+    <button class="ghostBtn" id="dialClose" type="button">退后</button>
   </div>
 </div>
 
 <!-- victory -->
 <div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
   <div class="sheet">
-    <div class="kicker">Five to midnight, no longer</div>
-    <h2 id="winTitle">You escaped. 🕛</h2>
-    <p>The dials settle — Moon, Gear, Bell — and somewhere deep in the house
-       every clock strikes twelve at once. The front door swings open onto
-       cold, clean night air.</p>
+    <div class="kicker">差五分午夜，结束了</div>
+    <h2 id="winTitle">你逃出来了。🕛</h2>
+    <p>拨盘停稳——月亮、齿轮、铃铛——房子深处所有钟同时敲响十二下。
+       大门缓缓打开，外面是清冷干净的夜风。</p>
     <div class="winStats">
-      <div><div class="v" id="winTime">00:00</div><div class="k">Time</div></div>
-      <div><div class="v" id="winMistakes">0</div><div class="k">Mistakes</div></div>
-      <div><div class="v" id="winHints">0</div><div class="k">Hints used</div></div>
+      <div><div class="v" id="winTime">00:00</div><div class="k">用时</div></div>
+      <div><div class="v" id="winMistakes">0</div><div class="k">错误</div></div>
+      <div><div class="v" id="winHints">0</div><div class="k">用过的提示</div></div>
     </div>
     <p id="winRank"></p>
-    <button class="bigBtn" id="againBtn" type="button">Play again</button>
+    <button class="bigBtn" id="againBtn" type="button">再玩一次</button>
   </div>
 </div>
 
@@ -261,18 +270,18 @@
 const $ = id => document.getElementById(id);
 
 const ITEMS = {
-  brassKey:   {ico:"🗝️", name:"Brass Key",   desc:"A heavy brass key. A paper tag reads: “STUDY.”"},
-  oilCan:     {ico:"🛢️", name:"Oil Can",     desc:"A little brass oil can, still half full. For stubborn metal."},
-  screwdriver:{ico:"🪛", name:"Screwdriver", desc:"A flat-head screwdriver with a worn wooden handle."},
-  fuse:       {ico:"🔌", name:"Ceramic Fuse",desc:"A fat ceramic fuse, stamped “DOOR CIRCUIT — SPARE.”"},
+  brassKey:   {ico:"🗝️", name:"黄铜钥匙",   desc:"一把沉甸甸的黄铜钥匙，纸牌上写着：「书房」。"},
+  oilCan:     {ico:"🛢️", name:"油壶",     desc:"一个小黄铜油壶，还剩半壶。专治锈死的金属。"},
+  screwdriver:{ico:"🪛", name:"螺丝刀", desc:"一把一字螺丝刀，木柄都磨旧了。"},
+  fuse:       {ico:"🔌", name:"陶瓷保险丝",desc:"一根粗陶瓷保险丝，上面印着「大门电路——备用」。"},
 };
 const SYMBOLS = [
-  {id:"sun",  ico:"☀️", name:"Sun"},
-  {id:"moon", ico:"🌙", name:"Moon"},
-  {id:"gear", ico:"⚙️", name:"Gear"},
-  {id:"key",  ico:"🔑", name:"Key"},
-  {id:"bell", ico:"🔔", name:"Bell"},
-  {id:"star", ico:"⭐", name:"Star"},
+  {id:"sun",  ico:"☀️", name:"太阳"},
+  {id:"moon", ico:"🌙", name:"月亮"},
+  {id:"gear", ico:"⚙️", name:"齿轮"},
+  {id:"key",  ico:"🔑", name:"钥匙"},
+  {id:"bell", ico:"🔔", name:"铃铛"},
+  {id:"star", ico:"⭐", name:"星星"},
 ];
 const SAFE_CODE = "1911";                 // 1893 (house raised, Mabel born) + 18
 const DIAL_ANSWER = ["moon","gear","bell"];
@@ -302,40 +311,40 @@ function objectiveIndex(){
   return 5;
 }
 const OBJECTIVES = [
-  "The study door is locked. Find its key somewhere in the foyer.",
-  "You have the study key. Unlock the study door.",
-  "Open Elias's iron safe in the study.",
-  "Reach the conservatory — its glass door latch is rusted shut.",
-  "The front-door lock has no power. Restore it.",
-  "Set the three dials on the front door and escape.",
-  "Escaped.",
+  "书房门锁着。在门厅里找到它的钥匙。",
+  "你拿到书房钥匙了。打开书房门。",
+  "打开书房里埃利亚斯的铁保险箱。",
+  "去温室——它的玻璃门闩锈死了。",
+  "大门锁没电了。恢复供电。",
+  "拨好大门上的三个拨盘，逃出去。",
+  "已逃脱。",
 ];
 const HINTS = [
-  ["Elias left a note on the foyer table. Read it closely.",
-   "“Where guests wipe their feet” is not a metaphor. Look low.",
-   "Click the rug in the middle of the foyer and lift its corner."],
-  ["Select the Brass Key in your inventory, then click the study door.",
-   "The study door is the wooden door on the left of the foyer.",
-   "With the key selected, click the left-hand door. (Clicking it with the key in your bag also works.)"],
-  ["The safe plate says “For Mabel, when she is grown.” Elias's journal on the desk explains more.",
-   "Two facts combine: the year on the foyer plaque, and the age at which Mabel counts as “grown” in the journal.",
-   "The house was raised in 1893, the spring Mabel was born. She turned 18 in 1911. Try 1911."],
-  ["Rust yields to oil. Did you search the coat on the stand in the foyer?",
-   "Take the Oil Can from the coat pocket, select it, and use it on the conservatory latch.",
-   "In the study, click the glass conservatory door with the Oil Can selected."],
-  ["The safe held a spare fuse. The fuse box is in the conservatory — but its panel is screwed shut.",
-   "A screwdriver lives in the study desk drawer. Open the panel first, then fit the fuse.",
-   "Select the Screwdriver and click the fuse box; then select the Ceramic Fuse and click it again."],
-  ["Each room keeps one verse of the order. The foyer clock, the study portrait, the conservatory fountain.",
-   "Read all three inscriptions: they are numbered I, II and III.",
-   "I. The Moon keeps the first watch. II. The Gear turns second. III. The Bell tolls last. Set Moon – Gear – Bell."],
-  ["You're out. Play again and beat your time."],
+  ["埃利亚斯在门厅桌上留了纸条。仔细读。",
+   "「客人擦脚的地方」不是比喻。往低处看。",
+   "点门厅中央的地毯，掀起它的角。"],
+  ["在物品栏选中黄铜钥匙，再点书房门。",
+   "书房门是门厅左边的木门。",
+   "选中钥匙后点左边的门。（钥匙在包里直接点门也行。）"],
+  ["保险箱牌子上写「给梅贝尔，等她长大」。书桌上埃利亚斯的日记说得更清楚。",
+   "两条信息拼起来：门厅牌匾上的年份，加上日记里梅贝尔算「长大」的年龄。",
+   "房子 1893 年建成，那年春天梅贝尔出生。她 1911 年满 18 岁。试试 1911。"],
+  ["锈怕油。门厅衣架上的大衣你搜过吗？",
+   "从大衣口袋拿油壶，选中它，用在温室门闩上。",
+   "在书房里，选中油壶后点温室玻璃门。"],
+  ["保险箱里有备用保险丝。保险丝盒在温室——但盖子被螺丝拧死了。",
+   "书桌抽屉里有螺丝刀。先开盖子，再装保险丝。",
+   "选中螺丝刀点保险丝盒；再选中陶瓷保险丝点它一次。"],
+  ["每个房间藏着顺序的一句。门厅的钟、书房的肖像、温室的喷泉。",
+   "读完三句铭文：它们编了号，一、二、三。",
+   "一、月亮守第一班。二、齿轮第二个转。三、铃铛最后敲。拨月亮–齿轮–铃铛。"],
+  ["你已经出来了。再玩一次，刷新你的用时。"],
 ];
 
 /* ---------------- room artwork (inline SVG) ---------------- */
 function foyerSVG(){
   const f=S.flags;
-  return `<svg id="scene" viewBox="0 0 800 500" role="img" aria-label="The foyer: a grandfather clock, a rug, a coat stand, the locked study door and the sealed front door.">
+  return `<svg id="scene" viewBox="0 0 800 500" role="img" aria-label="门厅：落地钟、地毯、衣架、锁着的书房门和封死的大门。">
   <defs>
     <linearGradient id="wallF" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#4b3826"/><stop offset="1" stop-color="#33251a"/></linearGradient>
@@ -360,7 +369,7 @@ function foyerSVG(){
       <circle cx="160" cy="238" r="8" fill="#c9a227"/>
       <rect x="150" y="256" width="20" height="26" rx="4" fill="#8a6d1c"/>
       <circle cx="160" cy="266" r="4" fill="#241a05"/>`}
-    <text x="116" y="86" text-anchor="middle" fill="#c9b995" font-size="15" letter-spacing="3">STUDY</text>
+    <text x="116" y="86" text-anchor="middle" fill="#c9b995" font-size="15" letter-spacing="3">书房</text>
   </g>
   <!-- grandfather clock -->
   <g>
@@ -381,8 +390,8 @@ function foyerSVG(){
     <circle cx="478" cy="108" r="15" fill="#e9dcbc"/>
     <polygon points="382,176 430,118 462,152 492,124 512,176" fill="#39424f"/>
     <rect x="392" y="200" width="110" height="34" rx="3" fill="#8a6d1c" stroke="#c9a227" stroke-width="2"/>
-    <text x="447" y="215" text-anchor="middle" fill="#241a05" font-size="12.5" font-weight="bold">HART &amp; DAUGHTER</text>
-    <text x="447" y="229" text-anchor="middle" fill="#241a05" font-size="12">EST. 1893</text>
+    <text x="447" y="215" text-anchor="middle" fill="#241a05" font-size="12.5" font-weight="bold">哈特父女钟表行</text>
+    <text x="447" y="229" text-anchor="middle" fill="#241a05" font-size="12">创立于 1893 年</text>
   </g>
   <!-- side table with note -->
   <g>
@@ -407,7 +416,7 @@ function foyerSVG(){
     <rect x="664" y="196" width="92" height="150" fill="none" stroke="#46573f" stroke-width="4"/>
     ${[688,710,732].map(cx=>`<circle cx="${cx}" cy="140" r="11" fill="#241a10" stroke="${f.fuseIn?"#ecd27a":"#6d5c44"}" stroke-width="3"/>`).join("")}
     <circle cx="666" cy="252" r="9" fill="#c9a227"/>
-    <text x="710" y="64" text-anchor="middle" fill="#c9b995" font-size="14" letter-spacing="2">FRONT DOOR</text>
+    <text x="710" y="64" text-anchor="middle" fill="#c9b995" font-size="14" letter-spacing="2">大门</text>
     ${f.fuseIn?`<circle cx="710" cy="166" r="4" fill="#9fe08a"/>`:`<circle cx="710" cy="166" r="4" fill="#5a4a34"/>`}
   </g>
   <!-- rug -->
@@ -424,7 +433,7 @@ function foyerSVG(){
 
 function studySVG(){
   const f=S.flags;
-  return `<svg id="scene" viewBox="0 0 800 500" role="img" aria-label="The study: bookshelves, a desk with a journal, an iron safe, a portrait, and the glass conservatory door.">
+  return `<svg id="scene" viewBox="0 0 800 500" role="img" aria-label="书房：书架、放着日记的书桌、铁保险箱、肖像和温室玻璃门。">
   <defs>
     <linearGradient id="wallS" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#3d3a2c"/><stop offset="1" stop-color="#2b281d"/></linearGradient>
@@ -456,7 +465,7 @@ function studySVG(){
     <circle cx="335" cy="172" r="13" fill="none" stroke="#ecd27a" stroke-width="4"/>
     ${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;
       return `<line x1="${335+13*Math.cos(a)}" y1="${172+13*Math.sin(a)}" x2="${335+19*Math.cos(a)}" y2="${172+19*Math.sin(a)}" stroke="#ecd27a" stroke-width="4"/>`}).join("")}
-    <text x="335" y="234" text-anchor="middle" fill="#c9b995" font-size="13.5" font-style="italic">Elias Hart, 1911</text>
+    <text x="335" y="234" text-anchor="middle" fill="#c9b995" font-size="13.5" font-style="italic">埃利亚斯·哈特，1911</text>
   </g>
   <!-- desk -->
   <g>
@@ -488,7 +497,7 @@ function studySVG(){
       ${Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;
         return `<line x1="${599+15*Math.cos(a)}" y1="${304+15*Math.sin(a)}" x2="${599+20*Math.cos(a)}" y2="${304+20*Math.sin(a)}" stroke="#ecd27a" stroke-width="2.5"/>`}).join("")}
       <rect x="578" y="334" width="42" height="15" rx="3" fill="#8a6d1c"/>
-      <text x="599" y="345" text-anchor="middle" fill="#241a05" font-size="10.5" font-weight="bold">MABEL</text>`}
+      <text x="599" y="345" text-anchor="middle" fill="#241a05" font-size="10.5" font-weight="bold">梅贝尔</text>`}
   </g>
   <!-- conservatory glass door -->
   <g>
@@ -499,14 +508,14 @@ function studySVG(){
     <path d="M700 374 q10 -70 34 -92 q22 26 30 92z" fill="#2e4a2c" opacity=".85"/>
     <circle cx="700" cy="240" r="7" fill="${f.latchOiled?"#c9a227":"#7a4a30"}"/>
     ${f.latchOiled?"":`<path d="M694 252 q6 14 12 0" stroke="#9a5a34" stroke-width="4" fill="none"/>`}
-    <text x="734" y="74" text-anchor="middle" fill="#aebfa4" font-size="13" letter-spacing="1.5">CONSERVATORY</text>
+    <text x="734" y="74" text-anchor="middle" fill="#aebfa4" font-size="13" letter-spacing="1.5">温室</text>
   </g>
   </svg>`;
 }
 
 function conservatorySVG(){
   const f=S.flags;
-  return `<svg id="scene" viewBox="0 0 800 500" role="img" aria-label="The conservatory: glass panes, plants, a fountain, a telescope and a fuse box.">
+  return `<svg id="scene" viewBox="0 0 800 500" role="img" aria-label="温室：玻璃、植物、喷泉、望远镜和保险丝盒。">
   <defs>
     <linearGradient id="skyC" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#131c2e"/><stop offset="1" stop-color="#243447"/></linearGradient>
@@ -542,7 +551,7 @@ function conservatorySVG(){
       stroke="#9fc4d4" stroke-width="4" fill="none" opacity=".8"/>
     <text x="330" y="268" text-anchor="middle" font-size="34">🔔</text>
     <rect x="272" y="428" width="116" height="26" rx="4" fill="#4a4a42"/>
-    <text x="330" y="445" text-anchor="middle" fill="#e9dcbc" font-size="12.5" letter-spacing="1">III · THE BELL</text>
+    <text x="330" y="445" text-anchor="middle" fill="#e9dcbc" font-size="12.5" letter-spacing="1">三 · 铃铛</text>
   </g>
   <!-- telescope -->
   <g>
@@ -560,13 +569,13 @@ function conservatorySVG(){
     ${f.panelOpen?`<rect x="688" y="208" width="72" height="104" fill="#14171a"/>
       ${f.fuseIn?`<rect x="706" y="240" width="36" height="20" rx="5" fill="#e9dcbc"/>
         <circle cx="724" cy="290" r="6" fill="#9fe08a"/>
-        <text x="724" y="228" text-anchor="middle" fill="#9fe08a" font-size="12">POWER ON</text>`
+        <text x="724" y="228" text-anchor="middle" fill="#9fe08a" font-size="12">已通电</text>`
       :`<rect x="706" y="240" width="36" height="20" rx="5" fill="none" stroke="#8a6d1c" stroke-width="3" stroke-dasharray="5 4"/>
-        <text x="724" y="228" text-anchor="middle" fill="#c9b995" font-size="11.5">FUSE MISSING</text>`}`
+        <text x="724" y="228" text-anchor="middle" fill="#c9b995" font-size="11.5">缺保险丝</text>`}`
     :`<rect x="688" y="208" width="72" height="104" fill="none" stroke="#4c545a" stroke-width="4"/>
       ${[[696,216],[752,216],[696,304],[752,304]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#9aa4ab"/><line x1="${x-4}" y1="${y}" x2="${x+4}" y2="${y}" stroke="#33383c" stroke-width="2.5"/>`).join("")}
-      <text x="724" y="252" text-anchor="middle" fill="#c9b995" font-size="12.5">⚡ DOOR</text>
-      <text x="724" y="270" text-anchor="middle" fill="#c9b995" font-size="12.5">CIRCUIT</text>`}
+      <text x="724" y="252" text-anchor="middle" fill="#c9b995" font-size="12.5">⚡ 大门</text>
+      <text x="724" y="270" text-anchor="middle" fill="#c9b995" font-size="12.5">电路</text>`}
   </g>
   <!-- hanging plant right -->
   <g>
@@ -580,28 +589,28 @@ function conservatorySVG(){
 
 /* ---------------- hotspots ---------------- */
 const ROOMS = {
-  foyer:{ name:"The Foyer", svg:foyerSVG, spots:[
-    {id:"studyDoor", label:"Study door", x:5,   y:17, w:17, h:57},
-    {id:"clock",     label:"Grandfather clock", x:29, y:12, w:13, h:66},
-    {id:"painting",  label:"Painting & plaque", x:45, y:14, w:20, h:34},
-    {id:"table",     label:"Side table & note", x:46, y:56, w:18, h:24},
-    {id:"coat",      label:"Coat stand", x:66, y:28, w:11, h:50},
-    {id:"frontDoor", label:"Front door — three-dial lock", x:79, y:13, w:18, h:62},
-    {id:"rug",       label:"Rug", x:34, y:78, w:32, h:20},
+  foyer:{ name:"门厅", svg:foyerSVG, spots:[
+    {id:"studyDoor", label:"书房门", x:5,   y:17, w:17, h:57},
+    {id:"clock",     label:"落地钟", x:29, y:12, w:13, h:66},
+    {id:"painting",  label:"油画和牌匾", x:45, y:14, w:20, h:34},
+    {id:"table",     label:"边桌和纸条", x:46, y:56, w:18, h:24},
+    {id:"coat",      label:"衣架", x:66, y:28, w:11, h:50},
+    {id:"frontDoor", label:"大门——三拨盘锁", x:79, y:13, w:18, h:62},
+    {id:"rug",       label:"地毯", x:34, y:78, w:32, h:20},
   ]},
-  study:{ name:"The Study", svg:studySVG, spots:[
-    {id:"books",     label:"Bookshelves", x:3,  y:11, w:26, h:65},
-    {id:"portrait",  label:"Portrait of Elias", x:33, y:11, w:17, h:38},
-    {id:"journal",   label:"Journal on the desk", x:41, y:52, w:13, h:12},
-    {id:"drawer",    label:"Desk drawer", x:35, y:63, w:10, h:14},
-    {id:"safe",      label:"Iron safe", x:66, y:49, w:16, h:27},
-    {id:"glassDoor", label:"Conservatory door", x:85, y:15, w:13, h:60},
+  study:{ name:"书房", svg:studySVG, spots:[
+    {id:"books",     label:"书架", x:3,  y:11, w:26, h:65},
+    {id:"portrait",  label:"埃利亚斯的肖像", x:33, y:11, w:17, h:38},
+    {id:"journal",   label:"书桌上的日记", x:41, y:52, w:13, h:12},
+    {id:"drawer",    label:"书桌抽屉", x:35, y:63, w:10, h:14},
+    {id:"safe",      label:"铁保险箱", x:66, y:49, w:16, h:27},
+    {id:"glassDoor", label:"温室门", x:85, y:15, w:13, h:60},
   ]},
-  conservatory:{ name:"The Conservatory", svg:conservatorySVG, spots:[
-    {id:"plants",    label:"Potted plants", x:3,  y:44, w:20, h:42},
-    {id:"fountain",  label:"Fountain", x:26, y:50, w:26, h:42},
-    {id:"telescope", label:"Telescope", x:60, y:50, w:18, h:38},
-    {id:"fusebox",   label:"Fuse box — door circuit", x:83, y:38, w:14, h:28},
+  conservatory:{ name:"温室", svg:conservatorySVG, spots:[
+    {id:"plants",    label:"盆栽", x:3,  y:44, w:20, h:42},
+    {id:"fountain",  label:"喷泉", x:26, y:50, w:26, h:42},
+    {id:"telescope", label:"望远镜", x:60, y:50, w:18, h:38},
+    {id:"fusebox",   label:"保险丝盒——大门电路", x:83, y:38, w:14, h:28},
   ]},
 };
 const ROOM_ORDER = ["foyer","study","conservatory"];
@@ -631,7 +640,7 @@ function examine(title, body){
 }
 function give(item, text){
   if (!S.inv.includes(item)) S.inv.push(item);
-  say(text,"good"); note("Picked up: "+ITEMS[item].name); renderInventory();
+  say(text,"good"); note("拿到了："+ITEMS[item].name); renderInventory();
 }
 function consume(item){
   S.inv=S.inv.filter(i=>i!==item);
@@ -641,7 +650,7 @@ function consume(item){
 
 /* ---------------- interactions ---------------- */
 function wrongItem(verb){
-  mistake("That doesn't work here. The "+ITEMS[S.selected].name+" is not what this needs.");
+  mistake("这个用在这里没用。这里需要的不是"+ITEMS[S.selected].name+"。");
 }
 function useSelectedOn(target){
   /* returns true if the selected item was the right tool for target */
@@ -656,87 +665,87 @@ function interact(id){
     case "rug":
       if (!f.rugMoved){
         f.rugMoved=true; renderScene();
-        give("brassKey","You lift the rug's corner. Underneath, exactly where a guest's feet would wipe: a heavy brass key, tagged “STUDY.”");
-      } else say("The rug is already turned back. Dust, floorboards, nothing else.");
+        give("brassKey","你掀起地毯一角。底下正是客人擦脚的地方：一把沉甸甸的黄铜钥匙，牌子上写着「书房」。");
+      } else say("地毯已经掀开了。灰尘、地板，没别的了。");
       break;
     case "table":
-      examine("The note on the side table",
-        "In a careful, old-fashioned hand:\n\n“Whoever wakes in my house must leave by wit, not by force.\n"+
-        "The study key is where guests wipe their feet.\n"+
-        "Mind the clocks. They are all telling the truth, in their way. — E.H.”");
-      note("Note: study key is “where guests wipe their feet.”");
+      examine("边桌上的纸条",
+        "一手工整的老式字迹：\n\n「谁在我家醒来，就得靠脑子出去，不许用蛮力。\n"+
+        "书房钥匙在客人擦脚的地方。\n"+
+        "留意那些钟。它们都在说真话，只是方式不同。—— 哈特」");
+      note("纸条：书房钥匙在「客人擦脚的地方」。");
       break;
     case "painting":
-      examine("Painting & brass plaque",
-        "A moonlit ridge, competently painted and signed “M. Hart.”\n\n"+
-        "Beneath it, a polished brass plaque:\n\nHART & DAUGHTER — CLOCKMAKERS\nEST. 1893\n\n"+
-        "Someone has kept the brass bright for a very long time.");
-      note("Plaque: Hart & Daughter, Est. 1893.");
+      examine("油画和黄铜牌匾",
+        "一幅月光下的山脊，画得不错，落款「梅·哈特」。\n\n"+
+        "画下面是一块擦得发亮的黄铜牌匾：\n\n哈特父女钟表行\n创立于 1893 年\n\n"+
+        "有人把这块铜牌擦亮了很多很多年。");
+      note("牌匾：哈特父女钟表行，创立于 1893 年。");
       break;
     case "clock":
-      examine("The grandfather clock",
-        "Stopped at five to midnight, like every clock in the house. A moon is painted "+
-        "above the XII, and carved into the case beneath the dial:\n\n"+
-        "“I. The Moon keeps the first watch.”");
-      note("Clock carving: “I. The Moon keeps the first watch.”");
+      examine("落地钟",
+        "停在差五分午夜，和这房子里所有的钟一样。表盘上方画着一弯月亮，"+
+        "表盘下面的钟身上刻着：\n\n"+
+        "「一、月亮守第一班。」");
+      note("钟身刻字：「一、月亮守第一班。」");
       break;
     case "coat":
       if (!f.coatSearched){
         f.coatSearched=true;
-        give("oilCan","You search the heavy green coat. In the inside pocket: a little brass oil can, still half full.");
-      } else say("The coat pockets hold lint, a button, and nothing else of use.");
+        give("oilCan","你搜了那件厚绿大衣。内袋里有个小黄铜油壶，还剩半壶。");
+      } else say("大衣口袋里只有绒毛、一颗纽扣，没别的有用的了。");
       break;
     case "studyDoor":
       if (f.studyOpen){ goRoom("study"); break; }
       if (useSelectedOn("studyDoor") || (!S.selected && S.inv.includes("brassKey"))){
         f.studyOpen=true; consume("brassKey"); renderScene(); renderRooms(); updateObjective();
-        say("The brass key turns with a deep, satisfying clunk. The study door swings open.","good");
-        note("Study unlocked.");
+        say("黄铜钥匙咔哒一声转到底。书房门开了。","good");
+        note("书房已解锁。");
       } else if (S.selected) wrongItem();
-      else say("Locked. The keyhole is large, old, and brass-rimmed. This door wants its key.","bad");
+      else say("锁着。钥匙孔又大又旧，镶着黄铜边。这门要它的钥匙。","bad");
       break;
     case "frontDoor":
       if (!f.fuseIn){
-        say("Three brass dials — Sun, Moon, Gear, Key, Bell, Star — but they turn stiffly and the handle won't budge. "+
-            "A tiny lamp above the dials is dark: the lock has no power.","bad");
-        note("Front-door lock: three dials, no power.");
+        say("三个黄铜拨盘——太阳、月亮、齿轮、钥匙、铃铛、星星——但转起来发涩，把手纹丝不动。"+
+            "拨盘上方的小灯是灭的：这锁没电。","bad");
+        note("大门锁：三个拨盘，没电。");
       } else { openDials(); }
       break;
 
     /* ----- study ----- */
     case "books":
-      examine("The bookshelves",
-        "Horology, astronomy, and one shelf of novels with cracked spines. "+
-        "A whole row is devoted to a single subject: locks that open for the patient.");
+      examine("书架",
+        "钟表学、天文学，还有一整层书脊开裂的小说。"+
+        "有一整排只讲一个主题：只为有耐心的人打开的锁。");
       break;
     case "portrait":
-      examine("Portrait of Elias Hart",
-        "Elias in middle age, holding a brass gear the way other men hold a pocket watch. "+
-        "Engraved on the frame:\n\n“II. The Gear turns second.”\n\nThe small plate dates the portrait: 1911.");
-      note("Portrait frame: “II. The Gear turns second.”");
+      examine("埃利亚斯·哈特的肖像",
+        "中年的埃利亚斯，手里拿着一个黄铜齿轮，像别人拿怀表一样。"+
+        "画框上刻着：\n\n「二、齿轮第二个转。」\n\n小牌子上写着肖像的年份：1911。");
+      note("肖像画框：「二、齿轮第二个转。」");
       break;
     case "journal":
-      examine("Elias's journal",
-        "The last entries are in a shaky hand:\n\n"+
-        "“Mabel was born the spring we raised this house and hung the plaque — "+
-        "the firm and the girl share a birthday, near enough.\n\n"+
-        "The safe is hers when she is grown. Eighteen years I waited to give her "+
-        "what's inside; the combination is simply the year that waiting ended.\n\n"+
-        "If the door circuit dies again, the spare fuse is in the safe. "+
-        "And oil that conservatory latch, someone. It sticks every winter.”");
-      note("Journal: Mabel born the year on the plaque; safe = year she turned 18.");
+      examine("埃利亚斯的日记",
+        "最后几页字迹发抖：\n\n"+
+        "「梅贝尔出生在我们盖起这栋房子、挂上牌匾的那个春天——"+
+        "钟表行和这孩子，差不多是同一天生日。\n\n"+
+        "保险箱等她长大就是她的。我等了十八年才把里面的东西给她；"+
+        "密码就是这等待结束的那一年，就这么简单。\n\n"+
+        "大门电路要是又断了，备用保险丝在保险箱里。"+
+        "还有，谁去给温室门闩上点油。它每年冬天都卡住。」");
+      note("日记：梅贝尔出生在牌匾那年；保险箱密码 = 她满 18 岁那年。");
       break;
     case "drawer":
       if (!f.drawerOpen){
         f.drawerOpen=true; renderScene();
-        give("screwdriver","The desk drawer slides open. Inside, among string and pencil stubs: a flat-head screwdriver.");
-      } else say("The drawer holds string, pencil stubs, and a dried-out ink bottle.");
+        give("screwdriver","书桌抽屉滑开了。里面在一堆绳子和铅笔头中间，有一把一字螺丝刀。");
+      } else say("抽屉里只有绳子、铅笔头和一瓶干了的墨水。");
       break;
     case "safe":
       if (f.safeOpen){
         if (!S.inv.includes("fuse") && !f.fuseIn)
-          give("fuse","Inside the safe, on a folded cloth: a fat ceramic fuse stamped “DOOR CIRCUIT — SPARE.”");
-        else say("The safe is empty now, except for the folded cloth.");
+          give("fuse","保险箱里，一块叠好的布上放着一根粗陶瓷保险丝，印着「大门电路——备用」。");
+        else say("保险箱现在空了，只剩那块叠好的布。");
         renderScene();
       } else openPad();
       break;
@@ -744,48 +753,48 @@ function interact(id){
       if (f.latchOiled){ goRoom("conservatory"); break; }
       if (useSelectedOn("glassDoor") || (!S.selected && S.inv.includes("oilCan"))){
         f.latchOiled=true; consume("oilCan"); renderScene(); renderRooms(); updateObjective();
-        say("You work oil into the rusted latch. It sighs, gives, and the glass door opens onto green, moonlit air.","good");
-        note("Conservatory latch oiled and opened.");
+        say("你把油挤进锈死的门闩。它叹了口气，松开了，玻璃门通向绿意和月光。","good");
+        note("温室门闩已上油打开。");
       } else if (S.selected) wrongItem();
-      else say("The conservatory door's latch is rusted solid. Forcing it would shatter the glass. It needs oil, not muscle.","bad");
+      else say("温室门的门闩锈死了。硬掰会震碎玻璃。它需要油，不是蛮力。","bad");
       break;
 
     /* ----- conservatory ----- */
     case "plants":
-      examine("The potted plants",
-        "Ferns, a lemon tree, and something with improbable pink flowers. "+
-        "The soil is damp — someone watered these recently, or the house looks after itself.");
+      examine("盆栽",
+        "蕨类、一棵柠檬树，还有一株开着粉花、叫不出名字的植物。"+
+        "土是湿的——最近有人浇过，或者这房子会自己照顾自己。");
       break;
     case "fountain":
-      examine("The fountain",
-        "A small stone fountain, still running. A brass bell hangs above the upper basin, "+
-        "and the plinth is carved:\n\n“III. The Bell tolls last.”");
-      note("Fountain plinth: “III. The Bell tolls last.”");
+      examine("喷泉",
+        "一座小石喷泉，还在流水。上层水盆上方挂着一个黄铜铃铛，"+
+        "底座上刻着：\n\n「三、铃铛最后敲。」");
+      note("喷泉底座：「三、铃铛最后敲。」");
       break;
     case "telescope":
-      examine("The telescope",
-        "Pointed through the glass at the moon. A star chart is pinned beside it, "+
-        "three constellations circled in pencil — a crescent, a wheel, and a bell-shape. "+
-        "In the margin: “the door remembers the sky.”");
-      note("Star chart: crescent, wheel, bell — “the door remembers the sky.”");
+      examine("望远镜",
+        "隔着玻璃对着月亮。旁边钉着一张星图，"+
+        "三个星座被铅笔圈了出来——一弯月亮、一个轮子、一个铃铛形状。"+
+        "页边写着：「大门记得天空。」");
+      note("星图：月亮、轮子、铃铛——「大门记得天空。」");
       break;
     case "fusebox":
-      if (f.fuseIn){ say("The fuse sits snug and the little lamp glows green. The front-door lock has power."); break; }
+      if (f.fuseIn){ say("保险丝装得稳稳的，小灯亮着绿光。大门锁有电了。"); break; }
       if (!f.panelOpen){
         if (useSelectedOn("fuseboxPanel") || (!S.selected && S.inv.includes("screwdriver"))){
           f.panelOpen=true; renderScene(); updateObjective();
-          say("Four screws, a bit of patience, and the fuse-box panel comes away. Inside: an empty fuse socket, waiting.","good");
-          note("Fuse box opened. Socket is empty.");
+          say("四颗螺丝，一点耐心，保险丝盒盖子卸下来了。里面是一个空的保险丝座，等着呢。","good");
+          note("保险丝盒已打开。插座是空的。");
         } else if (S.selected) wrongItem();
-        else say("The fuse box is screwed shut — four flat-head screws. You need a screwdriver.","bad");
+        else say("保险丝盒被螺丝拧死了——四颗一字螺丝。你需要螺丝刀。","bad");
       } else {
         if (useSelectedOn("fuseboxFuse") || (!S.selected && S.inv.includes("fuse"))){
           f.fuseIn=true; consume("fuse"); renderScene(); updateObjective();
-          say("The spare fuse clicks home. Somewhere in the foyer, a small lamp wakes above three brass dials. "+
-              "The front door is listening now.","good");
-          note("Fuse fitted. Front-door lock has power.");
+          say("备用保险丝咔哒一声装好了。门厅那边，三个黄铜拨盘上方的小灯醒了过来。"+
+              "大门现在在听了。","good");
+          note("保险丝已装好。大门锁有电了。");
         } else if (S.selected) wrongItem();
-        else say("An empty fuse socket. It wants the spare fuse — Elias said he kept one in the safe.","bad");
+        else say("一个空的保险丝座。它要那根备用保险丝——埃利亚斯说他放在保险箱里。","bad");
       }
       break;
   }
@@ -815,13 +824,13 @@ function renderRooms(){
     const b=document.createElement("button");
     b.type="button"; b.className="roomBtn"+(r===S.room?" here":"");
     const locked=roomLocked(r);
-    b.innerHTML=`<span>${ROOMS[r].name.replace("The ","")}</span>`+
-      `<span class="lock">${r===S.room?"you are here":locked?"🔒 locked":"→ go"}</span>`;
+    b.innerHTML=`<span>${ROOMS[r].name}</span>`+
+      `<span class="lock">${r===S.room?"你在这里":locked?"🔒 锁着":"→ 去"}</span>`;
     b.addEventListener("click",()=>{
       if (r===S.room) return;
       if (locked){
-        say(r==="study" ? "The study door is locked. Find its key first."
-                        : "The conservatory latch is rusted shut. It needs oil.","bad");
+        say(r==="study" ? "书房门锁着。先找到它的钥匙。"
+                        : "温室门闩锈死了。它需要油。","bad");
         return;
       }
       goRoom(r);
@@ -831,9 +840,9 @@ function renderRooms(){
 }
 function goRoom(r){
   S.room=r; renderScene(); renderRooms();
-  const greet={foyer:"Back in the foyer. The front door waits, dials and all.",
-               study:"The study smells of paper, machine oil and lamp smoke.",
-               conservatory:"The conservatory: glass, green leaves, and moonlight."};
+  const greet={foyer:"回到门厅。大门和它的拨盘在等着。",
+               study:"书房里是纸、机油和灯烟的味道。",
+               conservatory:"温室：玻璃、绿叶和月光。"};
   say(greet[r]);
 }
 function renderInventory(){
@@ -845,22 +854,22 @@ function renderInventory(){
     if (item){
       d.className="slot filled"+(S.selected===item?" selected":"");
       d.innerHTML=`<span class="ico">${ITEMS[item].ico}</span><span>${ITEMS[item].name}</span>`;
-      d.setAttribute("aria-label",ITEMS[item].name+(S.selected===item?", selected":""));
+      d.setAttribute("aria-label",ITEMS[item].name+(S.selected===item?"，已选中":""));
       d.addEventListener("click",()=>{
         S.selected = S.selected===item ? null : item;
         $("itemDesc").textContent = S.selected
-          ? ITEMS[item].desc+" Now click where to use it."
-          : "Click an item to select it, then click where to use it.";
+          ? ITEMS[item].desc+" 现在点要用的地方。"
+          : "点物品选中它，再点要用的地方。";
         renderInventory();
       });
     } else {
-      d.className="slot empty"; d.innerHTML=`<span class="ico">·</span><span>empty</span>`;
+      d.className="slot empty"; d.innerHTML=`<span class="ico">·</span><span>空</span>`;
       d.disabled=true;
     }
     host.appendChild(d);
   }
   if (!S.selected)
-    $("itemDesc").textContent="Click an item to select it, then click where to use it.";
+    $("itemDesc").textContent="点物品选中它，再点要用的地方。";
 }
 function updateObjective(){ $("objective").textContent=OBJECTIVES[objectiveIndex()]; }
 function fmt(sec){ return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); }
@@ -899,14 +908,14 @@ function padPress(k){
   if (k==="enter"){
     if (S.padEntry===SAFE_CODE){
       S.flags.safeOpen=true; closeOverlay("padOverlay"); renderScene(); updateObjective();
-      give("fuse","1911. The safe door swings open on silent hinges. Inside, on a folded cloth: "+
-                  "a fat ceramic fuse stamped “DOOR CIRCUIT — SPARE.”");
-      note("Safe opened with 1911. Spare fuse inside.");
+      give("fuse","1911。保险箱门无声地打开了。里面一块叠好的布上放着："+
+                  "一根粗陶瓷保险丝，印着「大门电路——备用」。");
+      note("保险箱用 1911 打开了。里面有备用保险丝。");
     } else {
       drawPad(true);
-      mistake("A dull clunk. "+(S.padEntry.length<4
-        ? "The safe wants four digits."
-        : "“"+S.padEntry+"” is not the year Elias meant."));
+      mistake("闷闷的一声咔哒。"+(S.padEntry.length<4
+        ? "保险箱要四位数字。"
+        : "「"+S.padEntry+"」不是埃利亚斯说的那一年。"));
       S.padEntry=""; setTimeout(()=>drawPad(),650);
     }
     return;
@@ -917,9 +926,9 @@ function padPress(k){
   const host=$("padKeys");
   ["1","2","3","4","5","6","7","8","9","clear","0","back","enter"].forEach(k=>{
     const b=document.createElement("button"); b.type="button";
-    if (k==="clear"){ b.textContent="Clear"; b.className="act"; }
-    else if (k==="back"){ b.textContent="⌫"; b.className="act"; b.setAttribute("aria-label","Delete digit"); }
-    else if (k==="enter"){ b.textContent="Open"; b.className="act"; b.style.gridColumn="span 3"; }
+    if (k==="clear"){ b.textContent="清除"; b.className="act"; }
+    else if (k==="back"){ b.textContent="⌫"; b.className="act"; b.setAttribute("aria-label","删一位"); }
+    else if (k==="enter"){ b.textContent="打开"; b.className="act"; b.style.gridColumn="span 3"; }
     else b.textContent=k;
     b.addEventListener("click",()=>padPress(k));
     host.appendChild(b);
@@ -934,10 +943,10 @@ function drawDials(){
     const sym=SYMBOLS[v];
     const wrap=document.createElement("div"); wrap.className="dial";
     wrap.innerHTML=`
-      <button type="button" class="arr" aria-label="Turn dial ${i+1} back">▲</button>
-      <button type="button" class="face" aria-label="Dial ${i+1}: ${sym.name}. Activate to turn.">${sym.ico}</button>
+      <button type="button" class="arr" aria-label="把第 ${i+1} 个拨盘往回转">▲</button>
+      <button type="button" class="face" aria-label="第 ${i+1} 个拨盘：${sym.name}。点它转动。">${sym.ico}</button>
       <div class="nm">${sym.name}</div>
-      <button type="button" class="arr" aria-label="Turn dial ${i+1} forward">▼</button>`;
+      <button type="button" class="arr" aria-label="把第 ${i+1} 个拨盘往前转">▼</button>`;
     const [up,face,down]=wrap.querySelectorAll("button");
     const turn=d=>{ S.dials[i]=(S.dials[i]+d+SYMBOLS.length)%SYMBOLS.length; drawDials();
       const faces=$("dials").querySelectorAll(".face"); if(faces[i]) faces[i].focus(); };
@@ -956,16 +965,16 @@ $("dialTry").addEventListener("click",()=>{
     $("winMistakes").textContent=S.mistakes;
     $("winHints").textContent=S.hintsUsed;
     $("winRank").textContent =
-      S.hintsUsed===0 && S.mistakes<=2 ? "🏆 Flawless. Elias himself could not have done better." :
-      S.seconds<=360 ? "⭐ Swift work — the house barely had time to notice you." :
-      S.hintsUsed<=3 ? "🌙 A clean escape. The clocks approve." :
-                       "🕯️ Out is out. The house keeps its secrets a little longer.";
+      S.hintsUsed===0 && S.mistakes<=2 ? "🏆 完美。埃利亚斯本人也做不到更好。" :
+      S.seconds<=360 ? "⭐ 手脚真快——这房子还没来得及注意到你。" :
+      S.hintsUsed<=3 ? "🌙 干净利落的逃脱。钟表们很满意。" :
+                       "🕯️ 出来就是出来。这房子还能再守一会儿它的秘密。";
     openOverlay("winOverlay"); $("againBtn").focus();
   } else {
     const sheet=$("dialSheet");
     sheet.classList.remove("shake"); void sheet.offsetWidth; sheet.classList.add("shake");
-    mistake("The handle refuses. "+got.map(id=>SYMBOLS.find(s=>s.id===id).name).join(" – ")+
-            " is not the order the house taught you.");
+    mistake("把手不肯动。"+got.map(id=>SYMBOLS.find(s=>s.id===id).name).join(" – ")+
+            " 不是这房子教你的顺序。");
   }
 });
 
@@ -981,12 +990,12 @@ function resetGame(){
   clearInterval(S.timer); S=freshState();
   $("log").innerHTML="";
   renderScene(); renderRooms(); renderInventory(); updateObjective(); updateStats();
-  say("You wake on the foyer floor. Every clock reads five to midnight. The front door is sealed — find another way to open it.");
+  say("你在门厅地板上醒来。所有钟都指着差五分午夜。大门封死了——想别的办法打开它。");
 }
 $("restartBtn").addEventListener("click",()=>{
   if (!S.started) return;
   resetGame(); startTimer();
-  note("Restarted. The house resets its clocks.");
+  note("已重开。这房子把钟都拨回去了。");
 });
 function startTimer(){
   S.started=true;
@@ -994,7 +1003,7 @@ function startTimer(){
 }
 $("startBtn").addEventListener("click",()=>{
   closeOverlay("startOverlay"); startTimer();
-  say("You wake on the foyer floor. Every clock reads five to midnight. A note waits on the side table — start there, or explore.");
+  say("你在门厅地板上醒来。所有钟都指着差五分午夜。边桌上有一张纸条——从那里开始，或者先到处看看。");
 });
 $("againBtn").addEventListener("click",()=>{
   closeOverlay("winOverlay"); resetGame(); startTimer();
@@ -1002,7 +1011,7 @@ $("againBtn").addEventListener("click",()=>{
 
 /* ---------------- boot ---------------- */
 renderScene(); renderRooms(); renderInventory(); updateObjective(); updateStats();
-say("You wake on the foyer floor of Elias Hart's house…");
+say("你在埃利亚斯·哈特家的门厅地板上醒来……");
 </script>
 </body>
 </html>
