@@ -86,14 +86,14 @@
   .cardSlipper img { width:100%; height:auto; display:block; -webkit-user-drag:none; }
   #ears { position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:26px; opacity:0; transition:opacity .15s; }
   #bubble {
-    position:absolute; bottom:120px; left:50%; transform:translateX(-50%) scale(.6); z-index:12;
-    background:rgba(255,255,255,.96); border:2.5px solid #4a5a44; border-radius:18px; padding:6px 14px; color:#2b3a2e;
-    font-size:16px; font-weight:800; white-space:nowrap; opacity:0; pointer-events:none;
-    transition:opacity .15s, transform .15s; box-shadow:0 3px 0 rgba(0,0,0,.15);
+    position:absolute; left:50%; top:40%; transform:translate(-50%,-100%) scale(.85); z-index:20;
+    background:rgba(255,255,255,.93); border:2.5px solid #4a5a44; border-radius:16px; padding:7px 14px; color:#2b3a2e;
+    font-size:17px; font-weight:900; white-space:nowrap; max-width:92vw; opacity:0; pointer-events:none;
+    transition:opacity .3s, transform .15s; box-shadow:0 3px 0 rgba(0,0,0,.15);
   }
-  #bubble.show { opacity:1; transform:translateX(-50%) scale(1); }
-  #bubble::after { content:""; position:absolute; left:50%; bottom:-9px; margin-left:-7px;
-    border:7px solid transparent; border-top-color:#333; border-bottom:0; }
+  #bubble.show { opacity:1; transform:translate(-50%,-100%) scale(1); }
+  #bubble::after { content:""; position:absolute; left:var(--tailX,50%); bottom:-9px; margin-left:-7px;
+    border:7px solid transparent; border-top-color:#4a5a44; border-bottom:0; }
   .heart, .dust, .ripple, .treatFx { position:absolute; pointer-events:none; z-index:15; }
   .heart { font-size:26px; animation:heartFly .95s ease-out forwards; }
   @keyframes heartFly { 0%{transform:translate(0,0) scale(.6); opacity:1}
@@ -156,7 +156,7 @@
 
 <div id="hud">
   <span class="paws" id="paws" aria-label="已抓次数"></span>
-  <span class="stat" id="timeStat">⏰ 40</span>
+  <span class="stat" id="timeStat">⏰ 35</span>
   <span class="stat" id="missStat">💨 点空 0</span>
   <button id="muteBtn" aria-label="静音开关">🔊</button>
 </div>
@@ -168,8 +168,8 @@
   <div class="cloud" style="top:2%;  animation-duration:80s; animation-delay:-55s; font-size:28px;">☁️</div>
   <div class="fence">🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵</div>
   <div id="treat">🍖</div>
+  <div id="bubble"></div>
   <div id="dogWrap">
-    <div id="bubble"></div>
     <div id="ears">👂✨</div>
     <div id="dogShadow"></div>
     <div id="dogFlip"><div id="dog"><img id="ggImg" alt="GANGANJI 俞真" draggable="false"></div>
@@ -179,8 +179,8 @@
 </div>
 
 <div id="controls">
-  <button class="skillBtn" id="treatBtn">🍖 零食引诱<small>它会跑去吃，停 0.7 秒</small><span class="cd"></span></button>
-  <button class="skillBtn" id="callBtn">📣 叫名字<small>「俞真！」它回头停 0.3 秒</small><span class="cd"></span></button>
+  <button class="skillBtn" id="treatBtn">🍖 零食引诱<small>它会跑去吃，停 0.55 秒</small><span class="cd"></span></button>
+  <button class="skillBtn" id="callBtn">📣 叫名字<small>「俞真！」它回头停 0.25 秒</small><span class="cd"></span></button>
 </div>
 
 <div class="overlay open" id="startOverlay">
@@ -188,7 +188,7 @@
     <div class="big" id="startBig">🩴</div>
     <h1>抓住俞真！</h1>
     <p>大狗俞真叼走了你的拖鞋，满草地乱窜！<br>
-    <b>40 秒内点中它 3 次</b>就赢——它会假动作、急停挑衅，<br>
+    <b>35 秒内点中它 3 次</b>就赢——它会假动作、急停挑衅，<br>
     记得用零食和叫名字骗它停下 🐾</p>
     <button class="mainBtn" id="startBtn">开始抓！</button>
   </div>
@@ -218,9 +218,9 @@ const field = $("field"), dogWrap = $("dogWrap"), dog = $("dog"), dogFlip = $("d
 const TAUNTS = ["抓不到吧！","太慢啦 DIVE！","拖鞋是我的了！","嘿嘿，差一点！","就这？就这？",
                 "我可是大型犬！","风一样的大狗！","再来再来！","你的拖鞋真香！","略略略～"];
 const CAUGHT_LINES = ["哎呀被抓到了！","好啦好啦，这次算你厉害","呜…拖鞋还你就是了"];
-const STAGE_SPEED = [720, 960, 1280];       // px/s, stages 1..3
-const STAGE_FAKE  = [0.63, 0.46, 0.34];      // avg seconds between fake moves
-const TOTAL_TIME = 40, NEED = 3;
+const STAGE_SPEED = [1050, 1450, 1900];       // px/s, stages 1..3
+const STAGE_FAKE  = [0.47, 0.345, 0.255];      // avg seconds between fake moves
+const TOTAL_TIME = 35, NEED = 3;
 
 let state = "idle";            // idle | playing | over
 let catches = 0, misses = 0, timeLeft = TOTAL_TIME, elapsed = 0;
@@ -244,8 +244,15 @@ function newTarget() {
   const b = bounds();
   target = { x: rand(b.m, b.w - b.m), y: rand(b.minY, b.h - b.m) };
 }
-function say(text, secs = 1.4) {
-  bubble.textContent = text; bubble.classList.add("show"); bubbleT = secs;
+function say(text, secs = 1.6) {
+  // bubble stays pinned where it was triggered; the dog runs on without it
+  bubble.textContent = text;
+  const b = bounds(), w = bubble.offsetWidth;
+  const cx = clamp(dogPos.x, w / 2 + 6, Math.max(w / 2 + 6, b.w - w / 2 - 6));
+  bubble.style.left = cx + "px";
+  bubble.style.top = clamp(dogPos.y - 72, 54, b.h - 10) + "px";
+  bubble.style.setProperty("--tailX", clamp(dogPos.x - (cx - w / 2), 14, Math.max(14, w - 14)) + "px");
+  bubble.classList.add("show"); bubbleT = 1.6;
 }
 
 /* ---------------- audio (synthesized) ---------------- */
@@ -317,7 +324,7 @@ function renderCooldowns() {
 function reset() {
   catches = 0; misses = 0; timeLeft = TOTAL_TIME; elapsed = 0;
   treatCd = 0; callCd = 0; treatPos = null; treatEl.style.display = "none";
-  mode = "run"; modeT = 0; fakeT = 0.7; tauntIdx = Math.floor(rand(0, TAUNTS.length));
+  mode = "run"; modeT = 0; fakeT = 0.53; tauntIdx = Math.floor(rand(0, TAUNTS.length));
   const b = bounds();
   dogPos = { x: b.w / 2, y: (b.minY + b.h) / 2 };
   vel = { x: speed() * 0.8, y: speed() * 0.35 };
@@ -370,12 +377,12 @@ function doCatch() {
 }
 function doMiss(x, y) {
   misses++; renderHud(); ripple(x, y); sfxWhoosh();
-  if (mode === "run" || mode === "dash" || mode === "circle") {
+  if (mode === "run" || mode === "dash" || mode === "circle" || mode === "taunt") {
     say(TAUNTS[tauntIdx++ % TAUNTS.length], 1.25);
-    // startle dash away from the tap
+    // dodge: instantly bolt directly away from the tap point
     const dx = dogPos.x - x, dy = dogPos.y - y, d = Math.hypot(dx, dy) || 1;
-    vel.x = dx / d * speed() * 2.7; vel.y = dy / d * speed() * 2.7;
-    mode = "dash"; modeT = 0.65; newTarget();
+    vel.x = dx / d * speed() * 3.2; vel.y = dy / d * speed() * 3.2;
+    mode = "dash"; modeT = 0.75; newTarget();
   }
 }
 
@@ -397,7 +404,7 @@ $("callBtn").addEventListener("click", () => {
   if (state !== "playing" || callCd > 0) return;
   ac(); callCd = 18;
   if (mode === "run" || mode === "dash" || mode === "circle") {
-    mode = "called"; modeT = 0.3; ears.style.opacity = 1;
+    mode = "called"; modeT = 0.25; ears.style.opacity = 1;
     say("嗯？叫我？👂", 0.9); tone(1046, 0, .15, "triangle", .12);
   }
   renderCooldowns();
@@ -414,7 +421,7 @@ field.addEventListener("pointerdown", e => {
   ac();
   const r = field.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
-  const catchR = 28; // tight: must tap close to her
+  const catchR = 22; // tight: must tap close to her
   if (mode !== "caught" && Math.hypot(x - dogPos.x, y - dogPos.y) <= catchR) doCatch();
   else if (mode !== "caught") doMiss(x, y);
 });
@@ -485,7 +492,7 @@ function update(dt) {
     case "toTreat": {
       if (!treatPos) { mode = "run"; break; }
       if (steer(dt, treatPos.x, treatPos.y, spd * 1.45, 7) < 34) {
-        mode = "eat"; modeT = 0.7; sfxNom(); say("啊呜啊呜…好吃！🍖", 0.7);
+        mode = "eat"; modeT = 0.55; sfxNom(); say("啊呜啊呜…好吃！🍖", 0.55);
       }
       break;
     }
@@ -512,7 +519,7 @@ function update(dt) {
       if (modeT <= 0) { // escapes, faster now
         const a = rand(0, Math.PI * 2);
         vel.x = Math.cos(a) * speed() * 2.15; vel.y = Math.sin(a) * speed() * 2.15;
-        mode = "dash"; modeT = 0.55; newTarget(); fakeT = 0.5;
+        mode = "dash"; modeT = 0.55; newTarget(); fakeT = 0.38;
         say("挣脱啦！这次更快！💨", 1.2); sfxBark();
       }
       break;
