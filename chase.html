@@ -156,7 +156,7 @@
 
 <div id="hud">
   <span class="paws" id="paws" aria-label="已抓次数"></span>
-  <span class="stat" id="timeStat">⏰ 60</span>
+  <span class="stat" id="timeStat">⏰ 45</span>
   <span class="stat" id="missStat">💨 点空 0</span>
   <button id="muteBtn" aria-label="静音开关">🔊</button>
 </div>
@@ -179,8 +179,8 @@
 </div>
 
 <div id="controls">
-  <button class="skillBtn" id="treatBtn">🍖 零食引诱<small>它会跑去吃，停 1.0 秒</small><span class="cd"></span></button>
-  <button class="skillBtn" id="callBtn">📣 叫名字<small>「俞真！」它回头停 0.45 秒</small><span class="cd"></span></button>
+  <button class="skillBtn" id="treatBtn">🍖 零食引诱<small>它会跑去吃，停 0.7 秒</small><span class="cd"></span></button>
+  <button class="skillBtn" id="callBtn">📣 叫名字<small>「俞真！」它回头停 0.3 秒</small><span class="cd"></span></button>
 </div>
 
 <div class="overlay open" id="startOverlay">
@@ -188,7 +188,7 @@
     <div class="big" id="startBig">🩴</div>
     <h1>抓住俞真！</h1>
     <p>大狗俞真叼走了你的拖鞋，满草地乱窜！<br>
-    <b>60 秒内点中它 3 次</b>就赢——它会假动作、急停挑衅，<br>
+    <b>45 秒内点中它 3 次</b>就赢——它会假动作、急停挑衅，<br>
     记得用零食和叫名字骗它停下 🐾</p>
     <button class="mainBtn" id="startBtn">开始抓！</button>
   </div>
@@ -218,9 +218,9 @@ const field = $("field"), dogWrap = $("dogWrap"), dog = $("dog"), dogFlip = $("d
 const TAUNTS = ["抓不到吧！","太慢啦 Kamen！","拖鞋是我的了！","嘿嘿，差一点！","就这？就这？",
                 "我可是大型犬！","风一样的大狗！","再来再来！","你的拖鞋真香！","略略略～"];
 const CAUGHT_LINES = ["哎呀被抓到了！","好啦好啦，这次算你厉害","呜…拖鞋还你就是了"];
-const STAGE_SPEED = [300, 400, 520];       // px/s, stages 1..3
-const STAGE_FAKE  = [1.5, 1.1, 0.8];      // avg seconds between fake moves
-const TOTAL_TIME = 60, NEED = 3;
+const STAGE_SPEED = [480, 640, 840];       // px/s, stages 1..3
+const STAGE_FAKE  = [0.9, 0.66, 0.48];      // avg seconds between fake moves
+const TOTAL_TIME = 45, NEED = 3;
 
 let state = "idle";            // idle | playing | over
 let catches = 0, misses = 0, timeLeft = TOTAL_TIME, elapsed = 0;
@@ -309,15 +309,15 @@ function renderCooldowns() {
   const tb = $("treatBtn"), cb = $("callBtn");
   tb.disabled = treatCd > 0 || state !== "playing";
   cb.disabled = callCd > 0 || state !== "playing";
-  tb.querySelector(".cd").style.width = (treatCd > 0 ? treatCd / 10 * 100 : 0) + "%";
-  cb.querySelector(".cd").style.width = (callCd > 0 ? callCd / 16 * 100 : 0) + "%";
+  tb.querySelector(".cd").style.width = (treatCd > 0 ? treatCd / 12 * 100 : 0) + "%";
+  cb.querySelector(".cd").style.width = (callCd > 0 ? callCd / 18 * 100 : 0) + "%";
 }
 
 /* ---------------- game flow ---------------- */
 function reset() {
   catches = 0; misses = 0; timeLeft = TOTAL_TIME; elapsed = 0;
   treatCd = 0; callCd = 0; treatPos = null; treatEl.style.display = "none";
-  mode = "run"; modeT = 0; fakeT = 1.2; tauntIdx = Math.floor(rand(0, TAUNTS.length));
+  mode = "run"; modeT = 0; fakeT = 0.7; tauntIdx = Math.floor(rand(0, TAUNTS.length));
   const b = bounds();
   dogPos = { x: b.w / 2, y: (b.minY + b.h) / 2 };
   vel = { x: speed() * 0.8, y: speed() * 0.35 };
@@ -374,15 +374,15 @@ function doMiss(x, y) {
     say(TAUNTS[tauntIdx++ % TAUNTS.length], 1.25);
     // startle dash away from the tap
     const dx = dogPos.x - x, dy = dogPos.y - y, d = Math.hypot(dx, dy) || 1;
-    vel.x = dx / d * speed() * 1.85; vel.y = dy / d * speed() * 1.85;
-    mode = "dash"; modeT = 0.5; newTarget();
+    vel.x = dx / d * speed() * 2.3; vel.y = dy / d * speed() * 2.3;
+    mode = "dash"; modeT = 0.65; newTarget();
   }
 }
 
 /* skills */
 $("treatBtn").addEventListener("click", () => {
   if (state !== "playing" || treatCd > 0) return;
-  ac(); treatCd = 10;
+  ac(); treatCd = 12;
   const b = bounds();
   for (let i = 0; i < 12; i++) {
     treatPos = { x: rand(b.m + 20, b.w - b.m - 20), y: rand(b.minY + 30, b.h - b.m) };
@@ -395,9 +395,9 @@ $("treatBtn").addEventListener("click", () => {
 });
 $("callBtn").addEventListener("click", () => {
   if (state !== "playing" || callCd > 0) return;
-  ac(); callCd = 16;
+  ac(); callCd = 18;
   if (mode === "run" || mode === "dash" || mode === "circle") {
-    mode = "called"; modeT = 0.45; ears.style.opacity = 1;
+    mode = "called"; modeT = 0.3; ears.style.opacity = 1;
     say("嗯？叫我？👂", 0.9); tone(1046, 0, .15, "triangle", .12);
   }
   renderCooldowns();
@@ -414,7 +414,7 @@ field.addEventListener("pointerdown", e => {
   ac();
   const r = field.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
-  const catchR = 48; // tight: must tap close to her
+  const catchR = 34; // tight: must tap close to her
   if (mode !== "caught" && Math.hypot(x - dogPos.x, y - dogPos.y) <= catchR) doCatch();
   else if (mode !== "caught") doMiss(x, y);
 });
@@ -424,11 +424,11 @@ function fakeMove() {
   const roll = Math.random();
   if (roll < 0.42) {                       // sudden direction flip + dash
     const a = Math.atan2(vel.y, vel.x) + rand(2.2, 4.1);
-    vel.x = Math.cos(a) * speed() * 1.8; vel.y = Math.sin(a) * speed() * 1.8;
-    mode = "dash"; modeT = rand(0.35, 0.55); newTarget();
+    vel.x = Math.cos(a) * speed() * 2.1; vel.y = Math.sin(a) * speed() * 2.1;
+    mode = "dash"; modeT = rand(0.45, 0.7); newTarget();
     if (Math.random() < 0.5) say(TAUNTS[tauntIdx++ % TAUNTS.length], 1.1);
   } else if (roll < 0.68) {                // stop & taunt, tail wagging
-    mode = "taunt"; modeT = rand(0.3, 0.5);
+    mode = "taunt"; modeT = rand(0.18, 0.32);
     say(TAUNTS[tauntIdx++ % TAUNTS.length], 1.2);
   } else {                                 // run in a circle
     mode = "circle"; modeT = rand(0.7, 1.1); circleA = Math.atan2(vel.y, vel.x);
@@ -457,7 +457,7 @@ function update(dt) {
   modeT -= dt;
   switch (mode) {
     case "run": {
-      if (!target || steer(dt, target.x, target.y, spd, 4.2) < 46) newTarget();
+      if (!target || steer(dt, target.x, target.y, spd, 6.5) < 46) newTarget();
       fakeT -= dt;
       if (state === "playing" && fakeT <= 0) {
         fakeMove();
@@ -472,20 +472,20 @@ function update(dt) {
       moving = false; vel.x *= 0.8; vel.y *= 0.8;
       if (modeT <= 0) { // taunt over: bolt off
         const a = rand(0, Math.PI * 2);
-        vel.x = Math.cos(a) * spd * 1.8; vel.y = Math.sin(a) * spd * 1.8;
-        mode = "dash"; modeT = 0.45; newTarget();
+        vel.x = Math.cos(a) * spd * 2.1; vel.y = Math.sin(a) * spd * 2.1;
+        mode = "dash"; modeT = 0.55; newTarget();
       }
       break;
     case "circle": {
-      circleA += dt * 6.5;
-      vel.x = Math.cos(circleA) * spd * 1.3; vel.y = Math.sin(circleA) * spd * 1.3;
+      circleA += dt * 9;
+      vel.x = Math.cos(circleA) * spd * 1.5; vel.y = Math.sin(circleA) * spd * 1.5;
       if (modeT <= 0) { mode = "run"; newTarget(); }
       break;
     }
     case "toTreat": {
       if (!treatPos) { mode = "run"; break; }
-      if (steer(dt, treatPos.x, treatPos.y, spd * 1.45, 5) < 34) {
-        mode = "eat"; modeT = 1.0; sfxNom(); say("啊呜啊呜…好吃！🍖", 1.0);
+      if (steer(dt, treatPos.x, treatPos.y, spd * 1.45, 7) < 34) {
+        mode = "eat"; modeT = 0.7; sfxNom(); say("啊呜啊呜…好吃！🍖", 0.7);
       }
       break;
     }
@@ -494,8 +494,8 @@ function update(dt) {
       if (modeT <= 0) {
         treatPos = null; treatEl.style.display = "none";
         const a = rand(0, Math.PI * 2);
-        vel.x = Math.cos(a) * spd * 1.8; vel.y = Math.sin(a) * spd * 1.8;
-        mode = "dash"; modeT = 0.45; newTarget(); say("吃饱了，继续跑！", 1.1);
+        vel.x = Math.cos(a) * spd * 2.1; vel.y = Math.sin(a) * spd * 2.1;
+        mode = "dash"; modeT = 0.55; newTarget(); say("吃饱了，继续跑！", 1.1);
       }
       break;
     case "called":
@@ -503,16 +503,16 @@ function update(dt) {
       if (modeT <= 0) {
         ears.style.opacity = 0;
         const a = rand(0, Math.PI * 2);
-        vel.x = Math.cos(a) * spd * 1.85; vel.y = Math.sin(a) * spd * 1.85;
-        mode = "dash"; modeT = 0.42; newTarget(); say("骗你的，跑啦！💨", 1.1);
+        vel.x = Math.cos(a) * spd * 2.15; vel.y = Math.sin(a) * spd * 2.15;
+        mode = "dash"; modeT = 0.55; newTarget(); say("骗你的，跑啦！💨", 1.1);
       }
       break;
     case "caught":
       moving = false; vel.x *= 0.7; vel.y *= 0.7;
       if (modeT <= 0) { // escapes, faster now
         const a = rand(0, Math.PI * 2);
-        vel.x = Math.cos(a) * speed() * 1.85; vel.y = Math.sin(a) * speed() * 1.85;
-        mode = "dash"; modeT = 0.45; newTarget(); fakeT = 0.9;
+        vel.x = Math.cos(a) * speed() * 2.15; vel.y = Math.sin(a) * speed() * 2.15;
+        mode = "dash"; modeT = 0.55; newTarget(); fakeT = 0.5;
         say("挣脱啦！这次更快！💨", 1.2); sfxBark();
       }
       break;
