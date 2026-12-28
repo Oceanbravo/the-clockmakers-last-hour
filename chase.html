@@ -326,6 +326,15 @@ function clearMatch() {
   score = { dive: 0, gg: 0 }; matchOver = false; saveScore(); renderScore();
 }
 
+/* GoatCounter events: analytics must never break the game */
+function trackEvent(path) {
+  try {
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({ path, event: true });
+    }
+  } catch (e) { /* ignore analytics failures */ }
+}
+
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function bounds() {
@@ -470,8 +479,10 @@ function reset() {
   renderHud(); renderCooldowns(); renderScore();
 }
 function startGame() {
+  if (state === "playing") return;              // one start event per game
   if (matchOver) clearMatch();                 // never play on a finished match
   ac(); reset(); state = "playing";
+  trackEvent("chase-start");
   $("startOverlay").classList.remove("open");
   $("endOverlay").classList.remove("open");
   say("来抓我呀！🩴", 1.6); sfxBark();
@@ -487,6 +498,8 @@ function endGame(won) {
     if (won) score.dive++; else score.gg++;
     matchOver = score.dive >= targetWins() || score.gg >= targetWins();
     saveScore();
+    trackEvent(won ? "chase-win" : "chase-lose");
+    if (matchOver) trackEvent(won ? "chase-match-win" : "chase-match-lose");
   }
   renderScore(won ? "dive" : "gg");
   const ew = $("endWinner");
@@ -766,5 +779,6 @@ window.__chase = {
   setTimeLeft(s) { timeLeft = s; }
 };
 </script>
+<script data-goatcounter="https://oceanbravo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
